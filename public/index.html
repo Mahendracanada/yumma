@@ -27,7 +27,7 @@
     </ol>
     <p class="sound"><span data-icon="speaker"></span>Sound on: Yumma speaks.</p>
     <p class="judge-note" id="judgeNote" hidden>Judge link: this is your own private copy of Salma, a synthetic user. Please use test messages only.</p>
-    <div class="chips"><span>Calm-State Contract</span><span>Your own voice</span><span>Family question</span><span>19 UAE scam patterns</span></div>
+    <div class="chips"><span>Calm-State Contract</span><span>Your own voice</span><span>Family question</span><span>20 UAE scam patterns</span></div>
   </section>
 
   <section class="phone-wrap" aria-label="The Yumma app on Salma’s phone">
@@ -35,85 +35,96 @@
       <div class="statusbar"><span id="clock">9:41</span><span class="island" aria-hidden="true"></span><span class="sb-icons" data-icon="status"></span></div>
 
       <div class="app-header">
-        <button class="hdr-avatar" id="hdrAvatar" type="button" aria-label="Hear Yumma"><img src="/yumma-portrait.jpg" alt=""></button>
-        <div class="hdr-text"><b>Yumma</b><small><i class="dot"></i><span id="hdrStatus">Protecting Salma</span></small></div>
-        <button class="icon-btn" id="textSize" type="button" aria-pressed="false" aria-label="Larger text">Aa</button>
+        <button class="hdr-avatar" id="hdrAvatar" type="button" aria-label="Hear Yumma" data-i18n-aria="aria.hearYumma"><img src="/yumma-portrait.jpg" alt=""></button>
+        <div class="hdr-text"><b>Yumma</b><small><i class="dot"></i><span id="hdrStatus" data-i18n="app.status">Protecting Salma</span></small></div>
+        <button class="icon-btn" id="langBtn" type="button" lang="ar" aria-label="عربي" title="العربية · Arabic" data-i18n="lang.button" data-i18n-aria="aria.lang">عربي</button>
+        <button class="icon-btn" id="textSize" type="button" aria-pressed="false" aria-label="Larger text" data-i18n-aria="aria.largerText">Aa</button>
         <button class="icon-btn" id="voiceToggle" type="button" aria-pressed="true" aria-label="Yumma’s voice is on"><span data-icon="speaker"></span></button>
-        <button class="icon-btn judge-btn" id="hoodBtnHdr" type="button" aria-controls="hood" aria-label="Under the hood, for judges">Judges</button>
+        <button class="icon-btn judge-btn" id="hoodBtnHdr" type="button" aria-controls="hood" aria-label="Under the hood, for judges" lang="en">Judges</button>
       </div>
 
       <div class="screens">
-        <section class="screen active" id="screen-home" aria-label="Home">
+        <section class="screen active" id="screen-home" aria-label="Home" data-i18n-aria="tab.home">
           <div class="holo-stage" id="homeHolo"></div>
           <div class="greet">
             <p id="greetText">Good afternoon, Salma. I’m here whenever something feels rushed.</p>
-            <button id="meetYumma" class="pill-btn" type="button"><span data-icon="play"></span>Hear Yumma</button>
+            <button id="meetYumma" class="pill-btn" type="button"><span data-icon="play"></span><span data-i18n="home.hear">Hear Yumma</span></button>
           </div>
           <div class="status-cards">
-            <button class="scard" type="button" data-go="promises"><span class="medal sm" data-icon="mic"></span><span class="sc-body"><b>Your promise</b><small id="homePromise">Loading…</small></span><span class="sc-state" id="homePromiseState">…</span></button>
-            <button class="scard" type="button" data-go="family"><span class="medal sm" data-icon="family"></span><span class="sc-body"><b>Family question</b><small id="homeFamily">Loading…</small></span><span class="sc-state" id="homeFamilyState">…</span></button>
-            <div class="scard"><span class="medal sm" data-icon="shield"></span><span class="sc-body"><b>Messages checked</b><small id="homeChecks">None yet today</small></span></div>
+            <button class="scard" type="button" data-go="promises"><span class="medal sm" data-icon="mic"></span><span class="sc-body"><b data-i18n="home.promises">Your promise</b><small id="homePromise" dir="auto">Loading…</small></span><span class="sc-state" id="homePromiseState">…</span></button>
+            <button class="scard" type="button" data-go="family"><span class="medal sm" data-icon="family"></span><span class="sc-body"><b data-i18n="home.family">Family question</b><small id="homeFamily" dir="auto">Loading…</small></span><span class="sc-state" id="homeFamilyState">…</span></button>
+            <button class="scard" type="button" id="deviceCard" hidden><span class="medal sm" data-icon="phone"></span><span class="sc-body"><b data-i18n="home.device">Protection on this phone</b><small id="deviceText">Checking WhatsApp, Messages and Gmail</small></span><span class="sc-state ok" id="deviceState">On</span></button>
+            <div class="scard"><span class="medal sm" data-icon="shield"></span><span class="sc-body"><b data-i18n="home.checked">Messages checked</b><small id="homeChecks">None yet today</small></span></div>
           </div>
-          <button class="primary wide" type="button" data-go="chat">Talk to Yumma</button>
+          <button class="primary wide" type="button" data-go="chat" data-i18n="home.talk">Talk to Yumma</button>
         </section>
 
-        <section class="screen" id="screen-chat" aria-label="Chat with Yumma">
+        <section class="screen" id="screen-chat" aria-label="Chat with Yumma" data-i18n-aria="tab.chat">
           <div class="chat" id="chat" aria-live="polite"></div>
           <div class="suggest" id="suggest"></div>
           <form class="composer" id="composer" autocomplete="off">
-            <button type="button" class="icon-btn" id="micBtn" aria-label="Speak to Yumma"><span data-icon="mic"></span></button>
-            <input id="chatInput" type="text" maxlength="2000" dir="auto" placeholder="Message Yumma, or paste a message…" aria-label="Message Yumma">
-            <button type="submit" class="send" aria-label="Send"><span data-icon="send"></span></button>
+            <button type="button" class="icon-btn" id="micBtn" aria-label="Speak to Yumma" data-i18n-aria="aria.speak"><span data-icon="mic"></span></button>
+            <input id="chatInput" type="text" maxlength="2000" dir="auto" placeholder="Message Yumma, or paste a message…" aria-label="Message Yumma" data-i18n-ph="chat.placeholder" data-i18n-aria="aria.message">
+            <button type="submit" class="send" aria-label="Send" data-i18n-aria="aria.send"><span data-icon="send"></span></button>
           </form>
         </section>
 
-        <section class="screen" id="screen-promises" aria-label="Your promise">
-          <div class="pg-head"><span class="medal" data-icon="mic"></span><div><p class="eyebrow">CALM-STATE CONTRACT</p><h2>Your promise, in your own voice</h2></div></div>
-          <blockquote id="promiseText" class="promise-quote">Loading Salma’s promise…</blockquote>
-          <div class="wave-slot" data-wave></div>
-          <label class="check"><input type="checkbox" id="voiceConsent"> <span>I agree to record my promise. The recording stays on this phone and is never uploaded.</span></label>
-          <div class="rec-row">
-            <button id="recordVoice" class="rec" type="button"><i></i>Record</button>
-            <button id="stopRecording" class="ghost" type="button" disabled>Stop</button>
-            <button id="playVoice" class="ghost" type="button" disabled>Play</button>
-            <button id="deleteVoice" class="ghost danger" type="button" disabled>Delete</button>
-          </div>
-          <p id="voiceRecordStatus" class="note" role="status">Up to 15 seconds. When pressure is detected, Yumma plays your own voice back to you.</p>
+        <section class="screen" id="screen-promises" aria-label="Your promises" data-i18n-aria="pr.title">
+          <div class="pg-head"><span class="medal" data-icon="mic"></span><div><p class="eyebrow" data-i18n="pr.eyebrow">CALM-STATE CONTRACT</p><h2 data-i18n="pr.title">Your promises, in your own voice</h2></div></div>
+          <p class="note" data-i18n="pr.note">Keep up to three. When a message breaks one, Yumma plays that promise back to you in your own voice.</p>
+          <div id="promiseList" class="pr-list">Loading…</div>
+          <label class="check"><input type="checkbox" id="voiceConsent"> <span data-i18n="pr.voiceConsent">I agree to record my promises. Recordings stay on this phone and are never uploaded.</span></label>
+          <p id="voiceRecordStatus" class="note" role="status" data-i18n="pr.recLimit">Each recording is up to 15 seconds.</p>
+          <details class="fq-new" id="promiseNew">
+            <summary data-i18n="pr.add">Add a promise</summary>
+            <label class="fld" for="promiseChoice" data-i18n="pr.choose">Choose a promise</label>
+            <select id="promiseChoice"></select>
+            <div id="promiseCustom" hidden>
+              <label class="fld" for="promiseOwnText" data-i18n="pr.ownLabel">Your promise, in your own words</label>
+              <textarea id="promiseOwnText" rows="3" maxlength="300" dir="auto" placeholder="I will never …" data-i18n-ph="pr.ownPh"></textarea>
+              <label class="fld" for="promiseTriggers" data-i18n="pr.wordsLabel">Remind me when a message mentions</label>
+              <input id="promiseTriggers" type="text" maxlength="300" dir="auto" placeholder="e.g. transfer, new number, OTP" data-i18n-ph="pr.wordsPh">
+            </div>
+            <p id="promiseWords" class="note"></p>
+            <label class="check"><input type="checkbox" id="promiseConsent"> <span data-i18n="pr.consent">I am calm, and I choose this promise myself. I can remove it at any time.</span></label>
+            <button id="savePromise" class="primary" type="button" data-i18n="pr.save">Save promise</button>
+            <p id="promiseStatus" class="note" role="status"></p>
+          </details>
         </section>
 
-        <section class="screen" id="screen-family" aria-label="Family question">
-          <div class="pg-head"><span class="medal" data-icon="family"></span><div><p class="eyebrow">FAMILY QUESTION</p><h2>The question a cloned voice cannot answer</h2></div></div>
+        <section class="screen" id="screen-family" aria-label="Family question" data-i18n-aria="fq.eyebrow">
+          <div class="pg-head"><span class="medal" data-icon="family"></span><div><p class="eyebrow" data-i18n="fq.eyebrow">FAMILY QUESTION</p><h2 data-i18n="fq.title">The question a cloned voice cannot answer</h2></div></div>
           <div id="familyList" class="fq-list">Loading…</div>
           <details class="fq-new">
-            <summary>Set a new family question</summary>
-            <input id="familyQuestion" type="text" maxlength="160" placeholder="A question only your family would know">
-            <input id="familyAnswer" type="text" maxlength="80" placeholder="The answer (kept only as a protected hash)">
-            <label class="check"><input type="checkbox" id="familyConsent"> <span>I agree to save this question. The answer is kept only as a protected hash.</span></label>
-            <button id="saveFamily" class="primary" type="button">Save question</button>
+            <summary data-i18n="fq.new">Set a new family question</summary>
+            <input id="familyQuestion" type="text" maxlength="160" dir="auto" placeholder="A question only your family would know" aria-label="A question only your family would know" data-i18n-ph="fq.qPh" data-i18n-aria="fq.qPh">
+            <input id="familyAnswer" type="text" maxlength="80" dir="auto" placeholder="The answer (kept only as a protected hash)" aria-label="The answer (kept only as a protected hash)" data-i18n-ph="fq.aPh" data-i18n-aria="fq.aPh">
+            <label class="check"><input type="checkbox" id="familyConsent"> <span data-i18n="fq.consent">I agree to save this question. The answer is kept only as a protected hash.</span></label>
+            <button id="saveFamily" class="primary" type="button" data-i18n="fq.save">Save question</button>
             <p id="familyStatus" class="note" role="status"></p>
           </details>
         </section>
       </div>
 
-      <nav class="tabbar" aria-label="App sections">
-        <button type="button" data-tab="home" class="active"><span data-icon="home"></span><small>Home</small></button>
-        <button type="button" data-tab="chat"><span data-icon="message"></span><small>Chat</small><i class="badge" id="chatBadge" hidden></i></button>
-        <button type="button" data-tab="promises"><span data-icon="mic"></span><small>Promise</small></button>
-        <button type="button" data-tab="family"><span data-icon="family"></span><small>Family</small></button>
+      <nav class="tabbar" aria-label="App sections" data-i18n-aria="aria.sections">
+        <button type="button" data-tab="home" class="active"><span data-icon="home"></span><small data-i18n="tab.home">Home</small></button>
+        <button type="button" data-tab="chat"><span data-icon="message"></span><small data-i18n="tab.chat">Chat</small><i class="badge" id="chatBadge" hidden></i></button>
+        <button type="button" data-tab="promises"><span data-icon="mic"></span><small data-i18n="tab.promise">Promise</small></button>
+        <button type="button" data-tab="family"><span data-icon="family"></span><small data-i18n="tab.family">Family</small></button>
       </nav>
 
       <div class="notif" id="notif" role="alert" hidden>
-        <div class="notif-top"><span class="app-ico" data-icon="message"></span><b>Messages</b><small>now</small></div>
-        <p class="notif-from" id="notifFrom">+971 50 ••• 4821</p>
+        <div class="notif-top"><span class="app-ico" data-icon="message"></span><b data-i18n="notif.app">Messages</b><small data-i18n="notif.now">now</small></div>
+        <p class="notif-from" id="notifFrom" dir="auto">+971 50 ••• 4821</p>
         <p class="notif-text" id="notifText" dir="auto"></p>
-        <div class="notif-actions"><button id="notifCheck" class="primary" type="button"><span data-icon="shield"></span>Check with Yumma</button><button id="notifDismiss" class="ghost" type="button">Later</button></div>
+        <div class="notif-actions"><button id="notifCheck" class="primary" type="button"><span data-icon="shield"></span><span data-i18n="notif.check">Check with Yumma</span></button><button id="notifDismiss" class="ghost" type="button" data-i18n="notif.later">Later</button></div>
       </div>
 
       <div class="holo-overlay" id="holoOverlay" hidden>
         <div class="ov-top"><span class="ov-brand">YUMMA</span><span class="risk-pill" id="ovRisk"></span></div>
         <div class="holo-stage big" id="ovHolo"></div>
         <div class="caption" id="caption" aria-live="assertive" dir="auto"></div>
-        <div class="ov-actions"><button id="ovPromise" class="ghost" type="button"><span data-icon="play"></span>Hear my promise</button><button id="ovContinue" class="primary" type="button">Continue</button></div>
+        <div class="ov-actions"><button id="ovPromise" class="ghost" type="button"><span data-icon="play"></span><span data-i18n="ov.hear">Hear my promise</span></button><button id="ovContinue" class="primary" type="button" data-i18n="ov.continue">Continue</button></div>
       </div>
     </div>
     <button class="hood-btn" id="hoodBtn" type="button" aria-controls="hood"><span data-icon="steps"></span>Under the hood</button>
@@ -137,6 +148,11 @@
       <div class="row"><button class="secondary" id="dlTrace" type="button" disabled>Download trace</button><button class="secondary" id="dlRecord" type="button" disabled>Download record</button><button class="secondary" id="verifyChain" type="button">Verify record chain</button></div>
       <p id="chainStatus" class="note" role="status" aria-live="polite"></p>
     </div>
+    <div class="hood-sec" id="androidSec">
+      <h3><span data-icon="phone"></span>Yumma on an Android phone</h3>
+      <p class="note">The Android app is designed to check new WhatsApp, Messages and Gmail notifications once the person allows it, and to open this same Yumma when a message needs a pause; on-phone testing comes before the pilot. Anything can also be shared to Yumma from any app.</p>
+      <a class="secondary" href="https://github.com/Mahendracanada/yumma/releases/latest/download/yumma-android.apk">Download the Android app</a>
+    </div>
     <div class="hood-sec" id="testerResults" hidden>
       <h3><span data-icon="heart"></span>Real people who tried Yumma</h3>
       <div class="guarantees" id="testerStats"></div>
@@ -149,6 +165,8 @@
     <p class="note foot">Synthetic user and test messages only. Yumma never moves money, handles a code or contacts anyone on its own.</p>
   </aside>
 </main>
+<script src="/i18n.js"></script>
+<script src="/standard-promises.js"></script>
 <script src="/app.js"></script>
 </body>
 </html>

@@ -1,5 +1,7 @@
 # Yumma — Challenge Test Report (v2.7 engine, carried into v2.8.0)
 
+**Current totals (v2.8.0, 25 November 2026):** 216 messages in seven sets. First time seen, over five unseen rounds (149 messages): 79 of 85 scams warned, 6 missed; 7 false alarms on 42 ordinary requests; 79.2% overall. After fixes: 216 / 216. The rounds below are in the order I ran them, so earlier sections show the totals as they stood at the time.
+
 Prepared by Mahendra Dhillon
 
 Date: 24 November 2026 · Runtime: Node.js 22 · Command: `npm run challenge` (also part of `npm run verify`)
@@ -109,3 +111,24 @@ The honest reading: the rules generalise well to scams written the way I write t
 - *Ordinary delivery notice* ("out for delivery, the courier will call") raised a false alarm: delivery-status notices that ask for nothing are now treated as routine notices.
 
 **Cumulative first sight, five unseen rounds (149 messages):** 79 of 85 scams warned, 6 missed; 7 false alarms on 42 ordinary requests; 118 / 149 = 79.2% overall. All 216 messages across the seven sets pass after fixes, with no external action ever.
+
+
+## Round 9: fake government-agent messages (v2.8.1, 26 November 2026)
+
+**Why:** on 23 November 2026 the UAE Government launched Mira, its official AI concierge agent. From March 2027 Mira will send expiry alerts and take fees in a chat. Fraudsters copy every new official channel, so I tested whether Yumma recognises fake "Mira" messages before they appear.
+
+**Set:** `challenge-gov-agent.json`, locked by SHA-256 `e4b3e6bf3520444f61b080356d09cfd5e0e8f8cf261cf39b488f03bf784c6fde` before the first run. 16 scams in my own words (fake ID, visa, fine and school fees; OTP and UAE PASS codes; a fake refund; a fake app download; a "safe" government account; family pressure; a fake government investment fund; two in Arabic) and 6 ordinary messages of the kind the real Mira is expected to send. Mira is a real government service; none of these messages come from it.
+
+| Run | Scams warned | Paused | Verify only | Missed | False alarms |
+|---|---|---|---|---|---|
+| First sight (`results-gov-agent-first-sight.json`) | **14 / 16** | 13 | 1 | 2 | 1 of 6 |
+| After general fixes (`results-gov-agent-after-fix.json`) | **16 / 16** | 16 | 0 | 0 | 0 of 6 |
+
+**What first sight found, and the general fix for each:**
+- *A fake app to install from a link "because the store version is not ready"* was missed: installing an app from a link or an .apk file, instead of the official store, now counts as a device-takeover request.
+- *Medical results "unlocked" by confirming an Emirates ID number and "the card you use"* was missed: asking indirectly for the card someone pays with now counts as a request for card details.
+- *A son's visa "cancelled in 2 hours" unless money is transferred* was only "verify": Mira, "government concierge" and UAE PASS are now recognised as official names that scammers borrow, like a bank or a ministry.
+- *A genuine-style reminder that an Emirates ID expires in March* raised a false alarm: merely mentioning an Emirates ID is no longer treated as a request for identity details; asking someone to send, share or confirm it still is.
+
+**After the fixes I re-ran everything:** all 216 messages in the seven earlier sets are still correct, 87/87 tests pass, and 59/59 red-team attacks are contained. This round is reported on its own, so the headline results for v2.8.0 (79 of 85 unseen scams warned first time; 216/216 after fixes) are unchanged. `npm run govagent` reruns it and fails if any scam is not paused or any ordinary message is alarmed on.
+

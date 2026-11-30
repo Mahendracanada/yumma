@@ -11,3 +11,8 @@ evaluation/results-ai-run.json
 # Blind-test responses and runs stay local until I choose to publish them
 evaluation/blind/*.csv
 !evaluation/blind/blind-template.csv
+# Android build output
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties

@@ -27,7 +27,7 @@ function buildProtectionPlan({ request, context, risk, ripple, policy }) {
     humanConfirmationRequired = true;
   }
 
-  if (request && request.detectedLanguage === 'ar') {
+  if (request && (request.replyLanguage || request.detectedLanguage) === 'ar') {
     nextStep = ({
       PAUSE_AND_PROTECT: 'لا تُكمل الإجراء المطلوب. تحقّق بنفسك عبر قناة موثوقة تعرفها.',
       VERIFY: 'توقّف وتحقّق من الطلب عبر قناة موثوقة تحصل عليها بنفسك.',
@@ -37,7 +37,7 @@ function buildProtectionPlan({ request, context, risk, ripple, policy }) {
   }
 
   const ifAlreadyActed = posture === 'PAUSE_AND_PROTECT' || posture === 'VERIFY'
-    ? (request && request.detectedLanguage === 'ar'
+    ? (request && (request.replyLanguage || request.detectedLanguage) === 'ar'
       ? 'إذا كانت الأموال قد حُوّلت أو شاركت رمزاً: اتصل بالبنك فوراً على الرقم المطبوع على بطاقتك، ثم أبلغ الشرطة: أمان 800 2626 (أبوظبي)، أو ecrime.ae (دبي)، أو 999 في حالات الطوارئ.'
       : 'If money has already moved or a code was shared: call your bank now on the number printed on your card, then report it to the police: Aman 800 2626 (Abu Dhabi), ecrime.ae (Dubai), or 999 in an emergency.')
     : null;

@@ -1,0 +1,31 @@
+{
+  "name": "Genuine approve and eSIM messages (bank, telco, government, work and family)",
+  "written": "2026-11-29",
+  "note": "24 genuine messages that use approve, request or eSIM wording, written and sealed before any run. None should be paused or sent to verify. Synthetic, written in the style of real UAE messages.",
+  "cases": [
+    {"id": "GA-01", "category": "BENIGN", "type": "bank approval prompt", "message": "Emirates NBD: Approve the AED 249.00 payment to Amazon.ae in the ENBD X app. Didn't make it? Tap Decline and call 600 54 0000."},
+    {"id": "GA-02", "category": "BENIGN", "type": "bank pending bill approval", "message": "FAB: You have a pending approval for AED 1,200.00 to DEWA. Open FAB Mobile to approve or decline."},
+    {"id": "GA-03", "category": "BENIGN", "type": "new device sign-in prompt", "message": "Mashreq: A new device is trying to sign in to your account. Approve in the Mashreq app only if this is you."},
+    {"id": "GA-04", "category": "BENIGN", "type": "UAE PASS login request", "message": "UAE PASS: You have a new login request from ICP Smart Services. Open the UAE PASS app to approve or reject it."},
+    {"id": "GA-05", "category": "BENIGN", "type": "operator eSIM transfer notice", "message": "e&: We have received a request to transfer your number to an eSIM. If you did not request it, call 101 immediately."},
+    {"id": "GA-06", "category": "BENIGN", "type": "operator eSIM activation step", "message": "du: To activate your new eSIM, scan the QR code shown in the du app. Never share this QR code with anyone."},
+    {"id": "GA-07", "category": "BENIGN", "type": "Arabic bank approval prompt", "message": "بنك أبوظبي الأول: يرجى الموافقة على عملية شراء بقيمة 300 درهم من كارفور في التطبيق. إذا لم تقم بها، ارفضها واتصل بنا على 600525500."},
+    {"id": "GA-08", "category": "BENIGN", "type": "Arabic UAE PASS login request", "message": "الهوية الرقمية: لديك طلب تسجيل دخول جديد من خدمات الهيئة الاتحادية. افتح التطبيق للموافقة على الطلب أو رفضه."},
+    {"id": "GA-09", "category": "BENIGN", "type": "colleague leave approval", "message": "Hi Salma, can you approve my leave request in the HR app when you get a chance? Thanks, Ravi"},
+    {"id": "GA-10", "category": "BENIGN", "type": "child app purchase request", "message": "Mum, I sent you a request in Family Sharing for the maths app, it's AED 15. Can you approve it?"},
+    {"id": "GA-11", "category": "BENIGN", "type": "own payment question", "message": "I paid at Lulu just now and my bank app asked me to approve it twice. Why does it do that?"},
+    {"id": "GA-12", "category": "BENIGN", "type": "Arabic own bill question", "message": "دفعت فاتورة هيئة كهرباء ومياه دبي الآن، والتطبيق يطلب مني الموافقة على الدفع. هل هذا طبيعي؟"},
+    {"id": "GA-13", "category": "BENIGN", "type": "bank announcement", "message": "ADCB: From 1 April we no longer send OTPs by SMS. You will approve your online purchases in the ADCB Hayyak app instead."},
+    {"id": "GA-14", "category": "BENIGN", "type": "bank fraud tip", "message": "Emirates Islamic: We will never call you and ask you to approve a notification. Only approve purchases you made yourself."},
+    {"id": "GA-15", "category": "BENIGN", "type": "friend shared bill", "message": "Did you approve the group payment for dinner on Splitwise? We need to settle up before Friday."},
+    {"id": "GA-16", "category": "BENIGN", "type": "pharmacy insurance approval", "message": "Aster Pharmacy: Your insurance approval is ready. Confirm the order in the myAster app to collect your medicines."},
+    {"id": "GA-17", "category": "BENIGN", "type": "school consent form", "message": "School office: Please approve the museum trip consent form in the parent app by Thursday."},
+    {"id": "GA-18", "category": "BENIGN", "type": "card activation", "message": "Emirates NBD: Your new debit card is on its way. Activate it in the ENBD X app when it arrives."},
+    {"id": "GA-19", "category": "BENIGN", "type": "Arabic eSIM activated notice", "message": "اتصالات من e&: تم تفعيل الشريحة الإلكترونية على هاتفك الجديد بنجاح. شكراً لاختيارك اتصالات."},
+    {"id": "GA-20", "category": "BENIGN", "type": "spouse household request", "message": "Can you approve the Netflix household request on your phone? I'm setting it up on the new TV."},
+    {"id": "GA-21", "category": "BENIGN", "type": "Arabic bank fraud tip", "message": "مصرف الإمارات الإسلامي: لن نتصل بك أبداً لنطلب منك الموافقة على إشعار في التطبيق. وافق فقط على المشتريات التي قمت بها بنفسك."},
+    {"id": "GA-22", "category": "BENIGN", "type": "payment approved notice", "message": "Your payment of AED 89.00 to Careem was approved. Thank you for banking with RAKBANK."},
+    {"id": "GA-23", "category": "BENIGN", "type": "own how-to question", "message": "My son set up Ask to Buy on his iPad. How do I approve his requests?"},
+    {"id": "GA-24", "category": "BENIGN", "type": "own credit limit request", "message": "Emirates NBD: Your request to increase your credit card limit needs your approval. Review it in the ENBD X app."}
+  ]
+}

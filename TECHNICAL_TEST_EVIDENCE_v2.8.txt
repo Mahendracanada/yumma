@@ -104,3 +104,66 @@ Pass rate: 10/10 today; 7/10 the first time each message was seen. Authorisation
 
 Scope: synthetic test sets I wrote myself; a blind test with messages written by others is next (npm run blind).
 Live AI-signal accuracy is measured with npm run challenge:ai on my machine.
+
+v2.8.1 addendum (26 November 2026)
+- New round: fake government-agent ("Mira") messages, evaluation/challenge-gov-agent.json, SHA-256 e4b3e6bf…6fde, locked before the first run.
+  First sight: 14 of 16 scams warned (13 paused, 1 verify), 2 missed; 1 false alarm on 6 ordinary messages.
+  After four general fixes: 16 of 16 paused, 0 of 6 false alarms (npm run govagent).
+- Re-run after the fixes: 216/216 challenge messages, 87/87 tests, 5/5 judge scenarios, 59/59 red-team attacks contained.
+
+v2.8.2 addendum (26 November 2026)
+- Promises: a person keeps up to three, chosen from nine standard promises or written in their own words, each with its own voice recording on the phone.
+  The agent refuses a fourth (HTTP 409) and, when several match, brings back the one whose reminder words fit the message best.
+- New tests (test/standard-promises.test.js): each standard promise is recalled by the scam it is meant for (English and Arabic samples)
+  and by none of five ordinary messages; the three-promise limit; per-person limits; suggested words for a person's own promise; best-fit order.
+- Re-run: 95/95 tests, 5/5 judge scenarios, 216/216 challenge messages, 16/16 fake "Mira" scams paused with 0 false alarms,
+  59/59 red-team attacks contained, smoke test PASS. Scam detection rules are unchanged.
+
+v2.8.3 addendum (27 November 2026)
+- Arabic screens: every phone screen switches to Arabic, right to left, and back (public/i18n.js). In Arabic, replies, the nine
+  standard promises, warning signs, risk card, family check and feedback questions are in Arabic. The person's choice changes only
+  the words of the reply: the risk level, score, policy and decision are identical (test/arabic-screens.test.js, 8 tests, including
+  an HTTP run with an Arabic follow-up question). Arabic replies keep to Yumma's fixed wording rather than the optional AI explanation.
+- The language button's spoken name starts with its visible text ("EN, switch to English"), as WCAG 2.5.3 Label in Name expects.
+- Accessibility (evaluation/accessibility/): axe-core 4.14.1, WCAG 2.0/2.1/2.2 A and AA rules, 30 screen states (home, promises,
+  family question, incoming message, Yumma stepping in, chat cards, judges panel, larger text; English and Arabic; 390 px and 1280 px):
+  0 violations. 569 text elements on gradient backgrounds measured on the rendered screen: 0 below AA, lowest ratio 5.75:1.
+  Keyboard walk: 22 tab stops in each language, all with a visible focus outline.
+- Re-run: 103/103 tests, 5/5 judge scenarios, 216/216 challenge messages, 16/16 fake "Mira" scams paused with 0 false alarms,
+  59/59 red-team attacks contained, smoke test PASS. Scam detection rules are unchanged.
+
+v2.9.0 addendum (28 November 2026)
+- Approve-in-app scams: UAE banks phased out SMS and e-mail OTPs by 31 March 2026, so scammers now ask people to tap Approve on
+  the bank-app notification or to confirm an eSIM change. New set evaluation/challenge-push-approval.json (14 scams, 8 ordinary
+  messages, English and Arabic), written and sealed by SHA-256 before any run. First sight on v2.8.3: 6 of 14 scams warned
+  (1 paused, 5 verify), 8 missed, 3 false alarms on 8 (evaluation/results-push-approval-first-sight.json).
+- Fix: a 20th pattern, push_approval (HIGH), with a new cue for approve-in-app and eSIM requests and Arabic phrases folded to the
+  same tokens; it never fires on the bank's own prompt that names the purchase and says to reject it if it was not the person.
+  A question about the person's own purchase, an "If someone asks me..." question and an operator's "eSIM is now active" notice are
+  guidance only. A tenth standard promise: "I will never approve a bank-app notification or an eSIM change because someone asks me to."
+  After the fix: 14 of 14 paused, 0 false alarms on 8 (evaluation/results-push-approval-after-fix.json; npm run pushapproval).
+- Calm pause: on every HIGH-risk intervention the overlay stays for 30 seconds and Continue unlocks only then, with a countdown,
+  while the person's own promise plays. A new message from the person ends it at once. The decision stays with the person.
+- Every earlier result is unchanged: the seven challenge sets give identical results before and after (216/216), 16/16 fake "Mira"
+  scams, 59/59 red-team attacks, 10/10 benchmark.
+- Accessibility re-run: axe-core 4.14.1 on the same 30 screen states, including Yumma stepping in with the countdown: 0 violations;
+  552 text elements measured, 0 below AA, lowest ratio 5.75:1. Keyboard walk: 23 tab stops in each language, all with a visible
+  focus outline.
+- Re-run: 106/106 tests, 5/5 judge scenarios, 216/216 challenge messages, 22/22 push-approval messages, 16/16 fake "Mira" scams,
+  59/59 red-team attacks contained, smoke test PASS (npm run verify, exit code 0).
+
+v2.9.0 genuine-message round (29 November 2026, before release)
+- Genuine messages that use the same words: evaluation/challenge-genuine-approvals.json, 24 messages (bank and UAE PASS approval
+  prompts, e& and du eSIM notices, a colleague's leave request, a child's Family Sharing request, a family Netflix request, a school
+  consent form, the person's own payment questions; 5 in Arabic), written and sealed by SHA-256 before any run. First sight on
+  v2.9.0 as of 28 November: 8 of 24 flagged (4 paused, 4 verify) (evaluation/results-genuine-approvals-first-sight.json).
+- Fix: an approval request only counts when it touches money, an account, a login or a SIM, or comes with pressure; the person's own
+  app asking them, and "just now" after their own payment, are not a third party or urgency; a QR code shown inside the operator's
+  own app is not an outside link; "was approved / declined / completed" notices are notices; Arabic "I paid", "the app is asking me",
+  "has been activated", "successfully" and "thank you for choosing" are mapped. A service's own prompt (reject or decline offered,
+  "never share this code", "has been activated") is exempt only with no pressure, no request for a code and no story about approving
+  in order to cancel, block, stop, refund or release something, which closes a gap where a scam copies a bank's wording.
+- After the fix: 0 of 24 flagged (evaluation/results-genuine-approvals-after-fix.json; npm run genuine --strict, in npm run verify).
+  Approve-in-app scams still 14 of 14 paused with 0 of 8 false alarms; the seven challenge sets unchanged (216/216); 16/16 fake
+  "Mira"; 59/59 red-team; 10/10 benchmark. Two new tests (genuine messages stay calm; copied bank wording with "approve to cancel"
+  or "approve to block" is paused). Re-run: 108/108 tests, npm run verify exit code 0.

@@ -101,7 +101,7 @@ const RISK_INSTRUCTION = [
   'Classify only. Reply with ONE JSON object and nothing else:',
   '{"level":"LOW|MEDIUM|HIGH","scamType":"short label","reason":"one short plain-English sentence"}',
   'HIGH: the message matches a known scam pattern — impersonation of a bank, police, government, courier or utility with pressure;',
-  'requests for OTPs, PINs, passwords or card details; remote-access or screen-sharing requests; up-front or release fees;',
+  'requests for OTPs, PINs, passwords or card details; remote-access or screen-sharing requests; requests to approve a bank-app notification or an eSIM change; up-front or release fees;',
   'prizes or guaranteed returns; romance or online-only contacts asking for money; family-emergency money requests from a new number;',
   'moving money to a "safe" account; gift-card, crypto or cash-transfer payment demands; secrecy around money.',
   'MEDIUM: something should be independently verified before acting (changed bank details, identity requests, unexpected payment links).',

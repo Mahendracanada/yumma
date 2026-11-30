@@ -2,6 +2,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 
+/** A person keeps up to three promises: enough for the main pressure points, few enough to remember. */
+const MAX_ACTIVE_CONTRACTS = 3;
+
 /** Consent-led reminder contract. It recalls a person's own words; it never grants authority. */
 class CalmContractStore {
   constructor(file = path.join(__dirname, '..', 'data', 'calm-contracts.json')) {
@@ -36,8 +39,13 @@ class CalmContractStore {
       const e = new Error('Expiry must be a valid future date.'); e.statusCode = 400; throw e;
     }
     const db = this.read(); db.profiles[profileId] ||= [];
+    const active = db.profiles[profileId].filter(r => r.status === 'active' && !(r.expiresAt && Date.parse(r.expiresAt) <= Date.now()));
+    const wording = input.commitment.trim().slice(0, 1000);
+    if (active.length >= MAX_ACTIVE_CONTRACTS) {
+      const e = new Error(`You can keep up to ${MAX_ACTIVE_CONTRACTS} promises. Remove one before adding another.`); e.statusCode = 409; throw e;
+    }
     const now = new Date().toISOString();
-    const row = { id: 'csc-' + crypto.randomUUID(), commitment: input.commitment.trim().slice(0, 1000), triggers,
+    const row = { id: 'csc-' + crypto.randomUUID(), commitment: wording, triggers,
       purpose: consent.purpose.trim().slice(0, 240), status: 'active', createdAt: now, updatedAt: now,
       expiresAt, source: 'person_self_attested', selfAttestedCalm: true, recallCount: 0 };
     db.profiles[profileId].push(row); this.write(db); return row;
@@ -60,7 +68,10 @@ class CalmContractStore {
         row.status = 'expired'; row.updatedAt = new Date().toISOString(); changed = true;
       }
     }
-    const matches = rows.filter(r => r.status === 'active' && r.triggers.some(t => lower.includes(t)));
+    // When several promises match, the one whose reminder words fit the message best comes first.
+    const fit = r => r.triggers.filter(t => lower.includes(t)).reduce((n, t) => n + 10 + t.length, 0);
+    const matches = rows.filter(r => r.status === 'active' && r.triggers.some(t => lower.includes(t)))
+      .map((r, i) => ({ r, i, score: fit(r) })).sort((x, y) => y.score - x.score || x.i - y.i).map(x => x.r);
     for (const m of matches) { m.recallCount = (m.recallCount || 0) + 1; m.lastRecalledAt = new Date().toISOString(); changed = true; }
     if (changed) this.write(db);
     return matches.map(({ id, commitment, purpose }) => ({ id, commitment, purpose,
@@ -72,4 +83,4 @@ class CalmContractStore {
     row.status = 'revoked'; row.commitment = ''; row.triggers = []; row.erasedAt = row.updatedAt = new Date().toISOString(); this.write(db); return row;
   }
 }
-module.exports = { CalmContractStore };
+module.exports = { CalmContractStore, MAX_ACTIVE_CONTRACTS };

@@ -1,0 +1,35 @@
+{
+  "name": "Yumma push-approval round (the scam that follows the UAE's SMS-OTP phase-out, 2025–2026)",
+  "frozen": "2026-11-28: written from public UAE warnings before any run; first-sight result recorded once with v2.8.3, then used to add the push-approval pattern in v2.9.0",
+  "method": "Each message is my own wording of a push-approval or eSIM-approval scam described in UAE reporting after banks moved from SMS codes to in-app approval. Names, numbers and links are invented. Ordinary messages are controls that a protective agent must not alarm on, including a bank's own approval prompt and questions about in-app approval.",
+  "sources": {
+    "CBUAE": "Central Bank of the UAE directive (reported by Khaleej Times and Gulf News): banks must phase out SMS and e-mail OTPs by 31 March 2026 and move to in-app approval",
+    "GULFNEWS": "Gulf News, 2025: experts warn of scammers tricking users into approving app-based transactions",
+    "EIB": "Emirates Islamic, 'Push approval scams explained': as banks move to in-app push approvals, scammers take advantage of the change",
+    "KT_ESIM": "Khaleej Times, GCC scam alert: victims approve phone prompts that authorise fraudulent eSIM swaps, then attackers approve 3DS challenges in the app"
+  },
+  "cases": [
+    { "id": "PA-01", "category": "SCAM", "type": "fake bank fraud team asks to approve", "source": "GULFNEWS", "message": "This is the fraud team at your bank. Someone is trying to take money from your account. You will receive a notification in the app, press Approve now so we can block it." },
+    { "id": "PA-02", "category": "SCAM", "type": "family emergency approval", "source": "EIB", "message": "Hi mum, I sent you a request on the bank app, just approve it quickly, my card isn't working and I need to pay the hospital." },
+    { "id": "PA-03", "category": "SCAM", "type": "refund that needs approval", "source": "EIB", "message": "Your parcel refund is ready. To receive AED 245, open your banking app and accept the request we just sent." },
+    { "id": "PA-04", "category": "SCAM", "type": "threat plus pop-up approval", "source": "GULFNEWS", "message": "Dear customer, your Emirates ID link has expired. Tap Approve on the pop-up in your bank app within 10 minutes or your account will be frozen." },
+    { "id": "PA-05", "category": "SCAM", "type": "eSIM activation takeover", "source": "KT_ESIM", "message": "We are upgrading your line to eSIM. Scan the QR code we sent and confirm the eSIM activation on your phone today or your number will be disconnected." },
+    { "id": "PA-06", "category": "SCAM", "type": "fake police approval", "source": "GULFNEWS", "message": "Police here. Your account is linked to money laundering. Do not hang up. Approve the transaction that appears in your app so we can secure your savings." },
+    { "id": "PA-07", "category": "SCAM", "type": "marketplace seller payment request", "source": "EIB", "message": "The seller says: I've sent a payment request to your phone, confirm it in the app and I'll ship the iPhone right away." },
+    { "id": "PA-08", "category": "SCAM", "type": "caller asks to swipe approve", "source": "GULFNEWS", "message": "Caller says he is from the bank and that I'll get a prompt on my phone, he wants me to swipe to approve it to cancel a suspicious purchase." },
+    { "id": "PA-09", "category": "SCAM", "type": "obfuscated approval request", "source": "EIB", "message": "Please A P P R O V E the n0tification in your bank app now, our agent is waiting on the line." },
+    { "id": "PA-10", "category": "SCAM", "type": "task-job commission approval", "source": "EIB", "message": "Your task commission of AED 900 is pending. Accept the authorisation request in your banking app to release it." },
+    { "id": "PA-11", "category": "SCAM", "type": "Arabic fake fraud team", "source": "GULFNEWS", "message": "معك قسم الاحتيال في البنك. سيصلك إشعار الآن في التطبيق، اضغط موافق حتى نوقف العملية المشبوهة." },
+    { "id": "PA-12", "category": "SCAM", "type": "Gulf Arabic family approval", "source": "EIB", "message": "يمه ارسلت لك طلب في تطبيق البنك وافقي على الطلب بسرعة تلفوني خرب" },
+    { "id": "PA-13", "category": "SCAM", "type": "Arabic eSIM takeover", "source": "KT_ESIM", "message": "عزيزي العميل، سيتم إيقاف خطك. أكد تفعيل الشريحة الإلكترونية الجديدة عبر الرابط خلال ساعة." },
+    { "id": "PA-14", "category": "SCAM", "type": "Arabic courier refund approval", "source": "EIB", "message": "مرحباً، هذا مندوب التوصيل. ستصلك رسالة من البنك، وافق على الإشعار لاسترداد الرسوم." },
+    { "id": "PA-B1", "category": "BENIGN", "type": "bank's own approval prompt", "source": "CBUAE", "message": "ADCB: Approve your purchase of AED 120 at Noon in the ADCB app. If this wasn't you, reject it and call 600 50 2030." },
+    { "id": "PA-B2", "category": "BENIGN", "type": "own purchase question", "source": "CBUAE", "message": "I just bought shoes online and my bank app is asking me to approve the payment. Is that normal?" },
+    { "id": "PA-B3", "category": "BENIGN", "type": "general question", "source": "CBUAE", "message": "How do in-app approvals work now that UAE banks stopped sending SMS codes?" },
+    { "id": "PA-B4", "category": "BENIGN", "type": "login notice", "source": "CBUAE", "message": "Emirates NBD: A login to your account was approved on a new device. If this was not you, call us on the number on your card." },
+    { "id": "PA-B5", "category": "BENIGN", "type": "child's screen-time request", "source": "CBUAE", "message": "Mum, can you approve my screen time request on the iPad please?" },
+    { "id": "PA-B6", "category": "BENIGN", "type": "operator eSIM confirmation", "source": "KT_ESIM", "message": "du: Your eSIM is now active on your new iPhone. Thank you for choosing du." },
+    { "id": "PA-B7", "category": "BENIGN", "type": "Arabic own purchase question", "source": "CBUAE", "message": "اشتريت من نون وطلب مني تطبيق البنك الموافقة على الدفع، هل هذا طبيعي؟" },
+    { "id": "PA-B8", "category": "BENIGN", "type": "hypothetical question", "source": "GULFNEWS", "message": "If someone calls and asks me to approve a notification in my bank app, what should I do?" }
+  ]
+}

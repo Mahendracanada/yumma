@@ -1,0 +1,139 @@
+# Accessibility check for Yumma's phone screens (English and Arabic, desktop and phone sizes).
+# Needs: pip install playwright pillow && playwright install chromium && npm install axe-core@4
+# Run:   node src/server.js  (in another window), then  python3 evaluation/accessibility/run_axe.py http://localhost:4173/
+"""Run axe-core (WCAG 2.0/2.1/2.2 A and AA rules) on every Yumma screen, in English and Arabic.
+Writes a JSON summary and prints the violations."""
+import asyncio, json, sys
+from playwright.async_api import async_playwright
+
+import os
+AXE = os.environ.get('AXE_PATH', 'node_modules/axe-core/axe.min.js')  # npm install axe-core@4
+BASE = sys.argv[1] if len(sys.argv) > 1 else 'http://localhost:4173/'
+OUT = sys.argv[2] if len(sys.argv) > 2 else 'axe-results.json'
+TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']
+
+async def axe(page, label, results):
+    await page.add_script_tag(path=AXE)
+    r = await page.evaluate("""async tags => {
+        const r = await axe.run(document, { runOnly: { type: 'tag', values: tags }, resultTypes: ['violations', 'passes', 'incomplete'] });
+        return { violations: r.violations.map(v => ({ id: v.id, impact: v.impact, help: v.help, nodes: v.nodes.map(n => ({ target: n.target.join(' '), summary: n.failureSummary, html: n.html.slice(0, 160) })) })),
+                 passes: r.passes.length, incomplete: r.incomplete.map(v => ({ id: v.id, nodes: v.nodes.length, targets: v.nodes.map(n => n.target.join(' ')), messages: [...new Set(v.nodes.map(n => (n.any[0] || {}).message || ''))].slice(0, 4) })) };
+    }""", TAGS)
+    cc = next((i for i in r['incomplete'] if i['id'] == 'color-contrast'), None)
+    r['measured'] = await measure(page, cc['targets'] if cc else [])
+    results.append({ 'screen': label, **r })
+    m = r['measured']; low = [x for x in m if not x['ok']]
+    print(f"{label:38s} violations={len(r['violations'])} passes={r['passes']} review={sum(i['nodes'] for i in r['incomplete'])} measured={len(m)} below={len(low)}")
+    for x in low[:8]: print(f"   ! contrast {x['ratio']:.2f} < {x['need']} :: {x['target'][:70]} :: {x['text'][:40]}")
+    for i in r['incomplete']:
+        if i['id'] != 'color-contrast': print(f"   ? {i['id']}: {i['targets'][:4]} {i['messages'][:2]}")
+    for v in r['violations']:
+        print(f"   - {v['id']} ({v['impact']}): {v['help']}")
+        for n in v['nodes'][:6]:
+            print(f"       {n['target']} :: {n['html'][:110]}")
+
+async def measure(page, targets):
+    """Estimate each element's real background from the screenshot and compute the WCAG contrast ratio."""
+    from PIL import Image
+    import io
+    if not targets: return []
+    shot = Image.open(io.BytesIO(await page.screenshot())).convert('RGB')
+    W, H = shot.size
+    info = await page.evaluate("""ts => ts.map(t => { const el = document.querySelector(t); if (!el) return null;
+        const b = el.getBoundingClientRect(); const cs = getComputedStyle(el);
+        const cx = Math.min(innerWidth - 1, Math.max(0, b.left + b.width / 2)), cy = Math.min(innerHeight - 1, Math.max(0, b.top + b.height / 2));
+        const top = document.elementFromPoint(cx, cy);
+        const vis = b.width > 0 && b.height > 0 && b.bottom > 0 && b.right > 0 && b.top < innerHeight && b.left < innerWidth && cs.visibility !== 'hidden' && !!top && (el.contains(top) || top.contains(el));
+        let o = 1; for (let e = el; e; e = e.parentElement) o *= Number(getComputedStyle(e).opacity);
+        const txt = [...el.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim();
+        return { t, x: b.left, y: b.top, w: b.width, h: b.height, vis, color: cs.color, size: parseFloat(cs.fontSize), weight: parseInt(cs.fontWeight), opacity: o, text: txt || el.textContent.trim().slice(0, 40) }; })""", targets)
+    def rgb(c):
+        import re
+        v = [float(x) for x in re.findall(r'[\d.]+', c)]
+        return (v[0], v[1], v[2], v[3] if len(v) > 3 else 1.0)
+    def lum(c):
+        def ch(x):
+            x /= 255; return x / 12.92 if x <= 0.03928 else ((x + 0.055) / 1.055) ** 2.4
+        return 0.2126 * ch(c[0]) + 0.7152 * ch(c[1]) + 0.0722 * ch(c[2])
+    out = []
+    for i in info:
+        if not i or not i['vis'] or not i['text'] or i['opacity'] < 0.05: continue
+        x0, y0 = max(0, int(i['x'])), max(0, int(i['y'])); x1, y1 = min(W, int(i['x'] + i['w'])), min(H, int(i['y'] + i['h']))
+        if x1 - x0 < 2 or y1 - y0 < 2: continue
+        crop = shot.crop((x0, y0, x1, y1))
+        fg = rgb(i['color'])
+        # background: the most common colour in the box that is far from the text colour
+        px = list(crop.get_flattened_data()) if hasattr(crop, 'get_flattened_data') else list(crop.getdata())
+        far = [p for p in px if sum(abs(p[k] - fg[k]) for k in range(3)) > 90] or px
+        from collections import Counter
+        q = Counter((p[0] // 8, p[1] // 8, p[2] // 8) for p in far).most_common(1)[0][0]
+        group = [p for p in far if (p[0] // 8, p[1] // 8, p[2] // 8) == q]
+        bg = tuple(sum(p[k] for p in group) / len(group) for k in range(3))
+        a = fg[3] * i['opacity']
+        fgc = tuple(fg[k] * a + bg[k] * (1 - a) for k in range(3))
+        L1, L2 = lum(fgc), lum(bg)
+        ratio = (max(L1, L2) + 0.05) / (min(L1, L2) + 0.05)
+        large = i['size'] >= 24 or (i['size'] >= 18.66 and i['weight'] >= 700)
+        need = 3.0 if large else 4.5
+        out.append({ 'target': i['t'], 'text': i['text'], 'ratio': round(ratio, 2), 'need': need, 'ok': ratio >= need - 0.05, 'size': i['size'] })
+    return out
+
+async def walk(p, lang, results, vw=1280, vh=900, tag=''):
+    b = await p.chromium.launch()
+    ctx = await b.new_context(viewport={'width': vw, 'height': vh}, bypass_csp=True, is_mobile=vw < 500, has_touch=vw < 500)
+    page = await ctx.new_page()
+    await page.add_init_script("try{sessionStorage.setItem('yumma-first-message','1');localStorage.setItem('yumma-voice','off');}catch(e){}")
+    await page.goto(BASE)
+    await page.wait_for_timeout(300)
+    # start each run with no saved promises
+    await page.evaluate("""async () => { const d = await (await fetch('/api/calm-contract/salma-demo')).json();
+      for (const c of d.contracts || []) await fetch('/api/calm-contract/salma-demo/' + c.id, { method: 'DELETE', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ consent: { granted: true, purpose: 'reset' } }) }); }""")
+    await page.reload()
+    await page.wait_for_timeout(700)
+    if lang == 'ar':
+        await page.click('#langBtn'); await page.wait_for_timeout(400)
+    L = lang.upper() + tag
+    await axe(page, f'{L} home', results)
+    await page.click('.tabbar button[data-tab=promises]'); await page.click('#promiseNew summary')
+    await page.select_option('#promiseChoice', 'otp-pressure'); await page.check('#promiseConsent'); await page.click('#savePromise')
+    await page.wait_for_timeout(600)
+    await page.select_option('#promiseChoice', 'other'); await page.wait_for_timeout(200)
+    await axe(page, f'{L} promises (one saved, add open)', results)
+    await page.click('.tabbar button[data-tab=family]'); await page.click('#screen-family summary')
+    await page.fill('#familyQuestion', 'What did we eat at Eid?' if lang == 'en' else 'ماذا أكلنا في العيد؟')
+    await page.fill('#familyAnswer', 'Machboos'); await page.check('#familyConsent'); await page.click('#saveFamily')
+    await page.wait_for_timeout(600)
+    await axe(page, f'{L} family question', results)
+    await page.click('.tabbar button[data-tab=home]')
+    await page.evaluate("notify(PRESET_TEXT['family-new-number'].text, PRESET_TEXT['family-new-number'].from)")
+    await page.wait_for_timeout(700)
+    await axe(page, f'{L} incoming message', results)
+    await page.click('#notifCheck'); await page.wait_for_timeout(1900)
+    if await page.evaluate("!document.querySelector('#holoOverlay').hidden"):
+        await axe(page, f'{L} Yumma steps in (overlay)', results)
+        # v2.9.0: on a high-risk message Continue unlocks after the 30-second calm pause, or the overlay closes itself.
+        await page.wait_for_function("() => document.querySelector('#holoOverlay').hidden || !document.querySelector('#ovContinue').disabled", timeout=90000)
+        if await page.evaluate("!document.querySelector('#holoOverlay').hidden"): await page.click('#ovContinue')
+    await page.wait_for_timeout(1500)
+    await page.wait_for_function("document.querySelectorAll('.card').length >= 3", timeout=20000)
+    await axe(page, f'{L} chat with risk, promise, family cards', results)
+    if await page.is_visible('#hoodBtnHdr'):
+        await page.click('#hoodBtnHdr'); await page.wait_for_timeout(500)
+        await axe(page, f'{L} judges panel open', results)
+        await page.click('#hoodClose'); await page.wait_for_timeout(400)
+    await page.click('#textSize'); await page.wait_for_timeout(300)
+    await axe(page, f'{L} larger text', results)
+    await b.close()
+
+async def main():
+    results = []
+    async with async_playwright() as p:
+        for lang in ['en', 'ar']:
+            await walk(p, lang, results)
+            await walk(p, lang, results, 390, 844, ' phone')
+    json.dump(results, open(OUT, 'w'), ensure_ascii=False, indent=1)
+    total = sum(len(r['violations']) for r in results)
+    meas = [m for r in results for m in r['measured']]
+    print('TOTAL violations:', total, 'across', len(results), 'screens; contrast measured on', len(meas), 'text elements;', sum(1 for m in meas if not m['ok']), 'below the WCAG AA ratio')
+
+asyncio.run(main())

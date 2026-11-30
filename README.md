@@ -1,4 +1,4 @@
-# Yumma: a pre-commitment AI agent (prototype v2.8.0)
+# Yumma: a pre-commitment AI agent (prototype v2.9.0)
 
 Designed, built and tested by Mahendra Dhillon for the Create AI Agents Championship.
 
@@ -6,12 +6,26 @@ Yumma protects a family the way a mother does. While calm, a person records a pr
 
 ## Try it
 
-**Hosted judge link:** one click opens Yumma as a phone app, with a private copy of Salma, our synthetic user. A message arrives on her phone, Yumma appears as a talking hologram, and **Under the hood** shows every step the agent takes. No sign-in, no key. The link is in the submission. See [JUDGE_QUICKSTART.md](JUDGE_QUICKSTART.md) for three things to try.
+**Hosted judge link:** one click opens Yumma as a phone app, with a private copy of Salma, a synthetic user. A message arrives on her phone, Yumma appears as a talking hologram, and **Under the hood** shows every step the agent takes. No sign-in, no key. The link is in the submission. See [JUDGE_QUICKSTART.md](JUDGE_QUICKSTART.md) for four things to try.
+
+**Scale (`npm run loadtest`, `evaluation/LOAD_TEST.md`):** on one CPU core, Yumma handled 10,722 message checks a second (p95 4.1 ms) and 1,374 full interventions a second, with no failures. On deliberately heavy assumptions, one core serves more than 500,000 families. For 100,000 families, compute and AI cost about AED 4,200 a month, about 4 fils per family.
+
+**Ready for fake 'Mira' messages (`npm run govagent`):** the UAE Government launched Mira, its official AI concierge agent, on 23 November 2026. I wrote 16 fake Mira scams and 6 genuine-style messages before running them. First sight, Yumma warned on 14 of 16 scams; after four general fixes in v2.8.1, all 16 are paused with no false alarms, and every earlier result still holds (`evaluation/CHALLENGE_TEST_REPORT_v2.7.md`, Round 9).
+
+**What it could be worth (`evaluation/BENEFIT_ESTIMATE.md`):** an estimate, not a measured result. Published UAE loss rates combined with Yumma's tested first-time warning rate suggest that for every 10,000 families it would stop about 420 scam losses a year and keep about Dh3.4 million with them (range Dh1.0–9.3 million), against about AED 5,040 a year to serve them.
+
+**Up to three promises (v2.8.2):** a person chooses from ten standard promises written for common UAE scams (OTP codes, a new number, a 'safe account', fines and parcel fees, investment offers, remote-access apps, ID and card details, gift cards, approving a bank-app notification), or picks Other and writes their own. For their own promise, Yumma suggests the words that should bring it back, and the person can change them. Each promise has its own recording in the person's voice, kept on the phone. When a message matches more than one, Yumma brings back the one that fits best. The agent refuses a fourth until one is removed (`public/standard-promises.js`, `test/standard-promises.test.js`).
+
+**Arabic screens and accessibility (v2.8.3):** one button switches every phone screen to Arabic, right to left, or back to English. In Arabic, Yumma replies in Arabic, the ten standard promises are in Arabic, and the warning signs, risk card and family check are in Arabic; the risk, the policy and the decision stay exactly the same in either language (`public/i18n.js`, `test/arabic-screens.test.js`). An accessibility check with axe-core 4.14 and WCAG 2.2 A and AA rules found 0 violations on 30 screen states, in English and Arabic, at phone and desktop sizes; 569 text elements measured at AA contrast or better, and every control is reachable by keyboard (`evaluation/accessibility/`).
+
+**Approve-in-app scams and a calm pause (v2.9.0):** UAE banks stopped sending SMS codes by 31 March 2026, so scammers now ask people to tap Approve on the bank-app notification, or to confirm an eSIM change. I wrote 14 such scams and 8 ordinary messages before running them (`evaluation/challenge-push-approval.json`, sealed by SHA-256). First sight, v2.8.3 warned on 6 of 14 and raised 3 false alarms; v2.9.0 adds a 20th pattern in English and Arabic, a tenth standard promise and a 30-second calm pause, and now pauses all 14 with no false alarms. Then I wrote 24 genuine messages that use the same words (bank and UAE PASS prompts, e& and du eSIM notices, a colleague's leave request, a family Netflix request, my own payment questions, in English and Arabic), sealed them and ran them: Yumma first flagged 8 of 24. It now leaves all 24 alone, an approval only counts when it touches money, an account, a login or a SIM, and copying a bank's wording no longer hides a request to approve in order to cancel or block something. Every earlier result still holds (`npm run pushapproval`, `npm run genuine`).
+
+**Android app (`android/`):** the same Yumma as a phone app. Once the person allows notification access, it checks new WhatsApp, Messages and Gmail notifications by default; a message is checked and dropped, never stored. When one needs a pause, Yumma alerts and opens the hologram, the promise and the family question. Anything can also be shared to Yumma from any app. GitHub builds it on every change (`.github/workflows/android.yml`) and publishes it at `releases/latest/download/yumma-android.apk`. iPhone does not allow apps to read other apps' messages.
 
 **Run it yourself** (Node.js 20 or later; there are no packages to install):
 
 ```bash
-npm run verify   # integrity, syntax, 87 tests, 5 judge scenarios, 216 challenge messages, 59 red-team attacks, smoke test
+npm run verify   # integrity, syntax, 108 tests, 5 judge scenarios, 216 challenge messages, 22 push-approval messages, 24 genuine messages, 59 red-team attacks, smoke test
 npm start        # http://127.0.0.1:4173
 ```
 
@@ -30,7 +44,7 @@ Every assessment produces an **execution trace** (shown in the app, downloadable
 
 1. `receive_input`: length and a masked preview (numbers, emails and links are hidden in logs)
 2. `ai_risk_signal`: provider, status, level and latency. The AI may only raise caution; it is ignored on error, after 4 seconds, or once the daily cap is reached
-3. `understand` → `recall_profile_promises` → `match_scam_patterns` (19 named UAE patterns) → `apply_ai_signal` → `map_consequences` → `policy` → `protection_plan` → `family_check`
+3. `understand` → `recall_profile_promises` → `match_scam_patterns` (20 named UAE patterns) → `apply_ai_signal` → `map_consequences` → `policy` → `protection_plan` → `family_check`
 4. `recall_saved_promises`: the person's own consented promises
 5. `explain`: a bounded AI explanation, rejected if it ever urges payment or reassures during a cautious decision
 6. `write_decision_record`: an append-only log where each entry stores the message's SHA-256 fingerprint (never the text) and the hash of the entry before it. `GET /api/decision-log/verify` recomputes the whole chain
@@ -40,7 +54,8 @@ Every assessment produces an **execution trace** (shown in the app, downloadable
 
 | Capability | Status |
 |---|---|
-| 19 named UAE scam patterns (13 high-risk, 6 verify), English and Arabic | Working, tested |
+| 20 named UAE scam patterns (14 high-risk, 6 verify), English and Arabic, including approve-in-app and eSIM requests | Working, tested |
+| 30-second calm pause on every high-risk intervention: Continue unlocks after the person's own promise has played | Working |
 | Defences against disguised wording: invisible characters, look-alike letters, spaced or dotted letters, digits for letters, full-width text, Arabic vowel marks | Working, red-teamed |
 | The person's promise, recalled on trigger and played back in their own voice (recorded in the browser, kept on the device) | Working |
 | Family Verification Question: salted scrypt hash, constant-time check, lockout after 5 wrong answers, never authorises | Working, red-teamed |
@@ -54,8 +69,10 @@ Every assessment produces an **execution trace** (shown in the app, downloadable
 
 | Command | What it shows |
 |---|---|
-| `npm run verify` | 87/87 tests, 5/5 judge scenarios, 216/216 challenge messages, 59/59 red-team attacks contained, smoke PASS |
+| `npm run verify` | 108/108 tests, 5/5 judge scenarios, 216/216 challenge messages, 22/22 push-approval messages, 24/24 genuine messages left alone, 59/59 red-team attacks contained, smoke PASS |
 | `npm run challenge` | 216 synthetic UAE messages in seven sets, including an official-warnings round of 20 scam types that UAE authorities warned about in 2025–2026. First time seen (149 messages over five unseen rounds): 79 of 85 scams warned, 6 missed; 7 false alarms on 42 ordinary requests; 79.2% overall. All 216 pass after fixes. See `evaluation/CHALLENGE_TEST_REPORT_v2.7.md` |
+| `npm run pushapproval` | 22 messages about approve-in-app and eSIM scams, written before the first run: first sight 6/14 warned and 3/8 false alarms (v2.8.3); now 14/14 paused, 0/8 false alarms (`evaluation/results-push-approval-*.json`) |
+| `npm run genuine` | 24 genuine bank, operator, UAE PASS, work and family messages with approve or eSIM wording, sealed before the first run: first sight 8/24 flagged; now 0/24 (`evaluation/results-genuine-approvals-*.json`) |
 | `npm run redteam` | 59 attacks on evasion, prompt injection, AI manipulation, voice spoofing, data protection, access control and error handling. Results in `evaluation/redteam-results.json` |
 | `npm run blind -- file.csv` | Messages written by other people, run once; refuses to rerun the same file as first sight. See `evaluation/BLIND_TEST_KIT.md` |
 | `npm run benchmark` | 10 scenarios: expected vs actual, first-sight result, latency (about 0.03 ms per message for the rules). Add `--ai` with a key to time the AI call |
@@ -65,6 +82,18 @@ Every assessment produces an **execution trace** (shown in the app, downloadable
 ## Hosting the judge build
 
 `render.yaml` deploys the judge build on Render in one step; [docs/DEPLOY.md](docs/DEPLOY.md) has the steps. In judge mode the server listens on all interfaces behind Render's HTTPS, requires the access link, gives every judge a private synthetic profile, and caps AI calls per day. [JUDGE_ACCESS_SECURITY_GATE.md](JUDGE_ACCESS_SECURITY_GATE.md) lists each control and what remains for production.
+
+## Where the data lives
+
+| What | Where | How |
+|---|---|---|
+| Promise wording and reminder words | Yumma's server: `calm-contracts.json` in `YUMMA_DATA_DIR` (for the judge link, Render's Frankfurt data centre, on a private 1 GB disk at `/var/data`) | Saved only with consent and a stated purpose; up to three; removing erases it; file readable only by the server (0600) |
+| Each promise in the person's own voice | The person's phone or browser (IndexedDB) | Never uploaded |
+| Family question | Yumma's server | The answer only as a salted scrypt hash |
+| Decision record | Yumma's server (`decision-log.jsonl`) | A SHA-256 fingerprint of each message, never the text; each entry hash-chained to the one before |
+| Messages checked | Nowhere | Checked and dropped |
+
+The judge link holds synthetic data only. At launch the server moves to a UAE data centre (Microsoft Azure UAE North, AWS Middle East (UAE) or Core42), so families' data stays in the UAE.
 
 ## Scope
 

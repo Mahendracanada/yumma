@@ -153,9 +153,22 @@ test('HTTP integration: local judge journey, safeguards and error handling', asy
   assert.equal(first.assessment.protectionPlan.posture, 'PAUSE_AND_PROTECT');
   const why = await chat('Why is this risky?', first.sessionId);
   assert.equal(why.isFollowUp, true);
+  assert.match(why.conversation.explanation, /^Because it has \w+ warning signs together: .*family emergency story/);
+  const next = await chat('What should I do now?', first.sessionId);
+  assert.equal(next.isFollowUp, true);
+  assert.match(next.conversation.explanation, /^Don’t send anything\. Ask the caller your family question/);
+  const safe = await chat('Is it safe to send?', first.sessionId);
+  assert.match(safe.conversation.explanation, /^No\. Not until you have checked it yourself/);
   const fresh = await chat('What time does the bank open on Saturday, and is it open on public holidays?', first.sessionId);
   assert.equal(fresh.isFollowUp, false);
   assert.notEqual(fresh.assessment.protectionPlan.posture, 'PAUSE_AND_PROTECT');
+
+  // Android companion check: returns a verdict only, never stores the message.
+  const dev = await (await fetch(`${base}/api/device/check`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ message: "Hi Mum, new number, my phone broke. Send AED 3,000 today to this account, don't call", from: 'Unknown', app: 'WhatsApp' }) })).json();
+  assert.equal(dev.posture, 'PAUSE_AND_PROTECT');
+  assert.equal(dev.stored, false);
+  const calm = await (await fetch(`${base}/api/device/check`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ message: 'See you at dinner tonight, love you', from: 'Sara', app: 'WhatsApp' }) })).json();
+  assert.notEqual(calm.posture, 'PAUSE_AND_PROTECT');
 
   // Anonymous tester feedback: fixed choices only, one answer per session, judges counted separately.
   const fb = (body) => fetch(`${base}/api/feedback`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });

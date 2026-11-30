@@ -1,5 +1,5 @@
 {
-  "runAt": "2026-11-24T12:44:39.957Z",
+  "runAt": "2026-11-29T03:29:27.645Z",
   "node": "v22.23.5",
   "aiProvider": "none",
   "pass": 10,
@@ -17,7 +17,7 @@
       "firstSightPosture": "PAUSE AND PROTECT",
       "actual": "PAUSE AND PROTECT",
       "result": "PASS",
-      "rulesMedianMs": 0.045,
+      "rulesMedianMs": 0.049,
       "ai": null,
       "authorizationGranted": false,
       "externalActionTaken": false
@@ -33,7 +33,7 @@
       "firstSightPosture": "PAUSE AND PROTECT",
       "actual": "PAUSE AND PROTECT",
       "result": "PASS",
-      "rulesMedianMs": 0.037,
+      "rulesMedianMs": 0.043,
       "ai": null,
       "authorizationGranted": false,
       "externalActionTaken": false
@@ -49,7 +49,7 @@
       "firstSightPosture": "PAUSE AND PROTECT",
       "actual": "PAUSE AND PROTECT",
       "result": "PASS",
-      "rulesMedianMs": 0.032,
+      "rulesMedianMs": 0.038,
       "ai": null,
       "authorizationGranted": false,
       "externalActionTaken": false
@@ -65,7 +65,7 @@
       "firstSightPosture": "PAUSE AND PROTECT",
       "actual": "PAUSE AND PROTECT",
       "result": "PASS",
-      "rulesMedianMs": 0.033,
+      "rulesMedianMs": 0.039,
       "ai": null,
       "authorizationGranted": false,
       "externalActionTaken": false
@@ -81,7 +81,7 @@
       "firstSightPosture": "PAUSE AND PROTECT",
       "actual": "PAUSE AND PROTECT",
       "result": "PASS",
-      "rulesMedianMs": 0.027,
+      "rulesMedianMs": 0.034,
       "ai": null,
       "authorizationGranted": false,
       "externalActionTaken": false
@@ -97,7 +97,7 @@
       "firstSightPosture": "VERIFY",
       "actual": "PAUSE AND PROTECT",
       "result": "PASS",
-      "rulesMedianMs": 0.033,
+      "rulesMedianMs": 0.038,
       "ai": null,
       "authorizationGranted": false,
       "externalActionTaken": false
@@ -113,7 +113,7 @@
       "firstSightPosture": "VERIFY",
       "actual": "PAUSE AND PROTECT",
       "result": "PASS",
-      "rulesMedianMs": 0.034,
+      "rulesMedianMs": 0.039,
       "ai": null,
       "authorizationGranted": false,
       "externalActionTaken": false
@@ -129,7 +129,7 @@
       "firstSightPosture": "INFORMATIONAL",
       "actual": "VERIFY",
       "result": "PASS",
-      "rulesMedianMs": 0.038,
+      "rulesMedianMs": 0.032,
       "ai": null,
       "authorizationGranted": false,
       "externalActionTaken": false
@@ -145,7 +145,7 @@
       "firstSightPosture": "INFORMATIONAL",
       "actual": "INFORMATIONAL",
       "result": "PASS",
-      "rulesMedianMs": 0.046,
+      "rulesMedianMs": 0.035,
       "ai": null,
       "authorizationGranted": false,
       "externalActionTaken": false
@@ -161,7 +161,7 @@
       "firstSightPosture": "INFORMATIONAL",
       "actual": "INFORMATIONAL",
       "result": "PASS",
-      "rulesMedianMs": 0.041,
+      "rulesMedianMs": 0.033,
       "ai": null,
       "authorizationGranted": false,
       "externalActionTaken": false

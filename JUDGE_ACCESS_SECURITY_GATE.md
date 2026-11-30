@@ -20,4 +20,4 @@ The hosted judge build is suitable for judges to evaluate Yumma with **synthetic
 
 ## What remains for production
 
-An independent penetration test, encryption at rest with managed keys, real identity (UAE Pass or bank login), centralised monitoring and alerting, backup and restore, and a data-protection impact assessment under the UAE Personal Data Protection Law (Federal Decree-Law 45 of 2021).
+Moving the server from Render's Frankfurt data centre to a UAE data centre (Microsoft Azure UAE North, AWS Middle East (UAE) or Core42), an independent penetration test, encryption at rest with managed keys, real identity (UAE Pass or bank login), centralised monitoring and alerting, backup and restore, and a data-protection impact assessment under the UAE Personal Data Protection Law (Federal Decree-Law 45 of 2021).

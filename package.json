@@ -1,6 +1,6 @@
 {
   "name": "yumma-local-prototype",
-  "version": "2.8.0",
+  "version": "2.9.0",
   "private": true,
   "description": "Yumma synthetic local AI-agent competition prototype",
   "engines": {
@@ -9,10 +9,10 @@
   "scripts": {
     "start": "node src/server.js",
     "test": "node --test",
-    "check": "node --check src/server.js && node --check src/agent.js && node --check src/model-adapter.js && node --check public/app.js && node --check evaluation/run-challenge.js && node --check src/trace.js && node --check evaluation/run-redteam.js && node --check evaluation/run-benchmark.js && node --check evaluation/run-blind.js && node --check evaluation/run-ai-gap.js",
+    "check": "node --check src/server.js && node --check src/agent.js && node --check src/model-adapter.js && node --check public/app.js && node --check public/standard-promises.js && node --check public/i18n.js && node --check evaluation/run-challenge.js && node --check src/trace.js && node --check evaluation/run-redteam.js && node --check evaluation/run-benchmark.js && node --check evaluation/run-blind.js && node --check evaluation/run-ai-gap.js && node --check scripts/loadtest.js && node --check evaluation/run-gov-agent.js && node --check evaluation/run-push-approval.js && node --check evaluation/run-genuine-approvals.js",
     "evaluate": "node scripts/run-evaluation.js",
     "smoke": "node scripts/smoke-demo.js",
-    "verify": "npm run integrity && npm run check && npm test && npm run evaluate && npm run challenge && npm run redteam && npm run smoke",
+    "verify": "npm run integrity && npm run check && npm test && npm run evaluate && npm run challenge && npm run govagent && npm run pushapproval && npm run genuine && npm run redteam && npm run smoke",
     "integrity": "node scripts/check-source-integrity.js",
     "challenge": "node evaluation/run-challenge.js",
     "warnings": "node evaluation/run-official-warnings.js",
@@ -20,6 +20,10 @@
     "redteam": "node evaluation/run-redteam.js",
     "benchmark": "node evaluation/run-benchmark.js",
     "blind": "node evaluation/run-blind.js",
-    "ai-gap": "node evaluation/run-ai-gap.js"
+    "ai-gap": "node evaluation/run-ai-gap.js",
+    "loadtest": "node scripts/loadtest.js --json evaluation/load-test-results.json",
+    "govagent": "node evaluation/run-gov-agent.js --strict",
+    "pushapproval": "node evaluation/run-push-approval.js",
+    "genuine": "node evaluation/run-genuine-approvals.js --strict"
   }
 }

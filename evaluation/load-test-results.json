@@ -1,0 +1,43 @@
+{
+  "date": "2026-11-25",
+  "version": "2.8.0",
+  "machine": {
+    "cpu": "Intel(R) Xeon(R) Processor",
+    "coresUsedByYumma": 1,
+    "node": "v22.23.5"
+  },
+  "setup": {
+    "messages": 216,
+    "simulatedDevices": 4000,
+    "concurrency": 32,
+    "secondsPerEndpoint": 20,
+    "aiStep": "off (rules only; the AI step is optional and runs only in the full intervention)",
+    "data": "synthetic"
+  },
+  "results": [
+    {
+      "route": "/api/device/check",
+      "seconds": 20,
+      "completed": 214454,
+      "failed": 0,
+      "checksPerSecond": 10722,
+      "latencyMs": {
+        "p50": 2.8,
+        "p95": 4.1,
+        "p99": 6
+      }
+    },
+    {
+      "route": "/api/conversation",
+      "seconds": 20,
+      "completed": 27529,
+      "failed": 0,
+      "checksPerSecond": 1374,
+      "latencyMs": {
+        "p50": 22.2,
+        "p95": 33.1,
+        "p99": 49.2
+      }
+    }
+  ]
+}

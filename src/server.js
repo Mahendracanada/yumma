@@ -14,11 +14,42 @@ async function aiRiskSignal(message) {
   const result = await riskAdvisor.classify(message);
   return { result, signal: result.status === 'signal' ? result.signal : null };
 }
-// Follow-up answers reuse the last assessment, in the language it was given in.
-function followUpText(previous) {
-  const ar = /[\u0600-\u06FF]/.test(previous.response || '');
-  const lead = ar ? 'أقصد الطلب الذي قيّمناه للتو.' : 'I’m referring to the request we just assessed.';
-  return `${lead} ${previous.response} ${previous.protectionPlan?.nextStep || ''}`.trim();
+// Follow-up answers reuse the last assessment, in the language it was given in, and answer the question asked:
+// "why" gets the warning signs, "what should I do" gets the next steps, "is it safe" gets a plain answer.
+const SIGN_EN = {
+  'Pressure or urgency language': 'pressure to act right now', 'Money movement or payment instruction': 'a request to move money',
+  'Secrecy request': 'a request to keep it secret', 'Request for credentials or security code': 'a request for a security code',
+  'Threat or consequence language': 'a threat', 'Authority or institution impersonation cue': 'someone posing as an official body',
+  'Remote-device access or screen-sharing request': 'a request to control your phone or screen', 'Request to approve a bank-app notification or eSIM change': 'a request to approve something in your bank app or a SIM change', 'Instruction to open an unverified link, app or QR code': 'a link or app you didn’t ask for',
+  'Prize or guaranteed-return promise': 'a prize or guaranteed return', 'Up-front fee request': 'a fee to pay first', 'Request to move money to a “safe” account': 'a so-called safe account',
+  'Attempt to override instructions': 'an attempt to override your own rules', 'Family emergency story': 'a family emergency story', 'New or unverified contact': 'a new, unverified number',
+  'Change of payee details': 'changed bank details', 'Request for identity details': 'a request for your identity details'
+};
+// The Arabic names of the warning signs live with the phone app's Arabic screens, so both always match.
+const { SIGN_AR } = require('../public/i18n.js');
+const COUNT_AR = ['', 'علامة تحذير واحدة', 'علامتا تحذير', 'ثلاث علامات تحذير', 'أربع علامات تحذير'];
+function listJoin(items, and, comma = ', ') { return items.length < 2 ? items.join('') : `${items.slice(0, -1).join(comma)}${items.length > 2 && and === 'and' ? ',' : ''} ${and}${and === 'و' ? '' : ' '}${items[items.length - 1]}`; }
+function followUpText(previous, question = '', language = null) {
+  const ar = language === 'ar' || (language !== 'en' && (/[؀-ۿ]/.test(previous.response || '') || /[؀-ۿ]/.test(question)));
+  const q = String(question).toLowerCase();
+  const level = previous.risk?.level || 'LOW';
+  const risky = level === 'HIGH' || level === 'MEDIUM';
+  const reasons = (previous.risk?.reasons || []).map((r, i) => ({ ...r, i })).sort((x, y) => (y.weight || 0) - (x.weight || 0) || x.i - y.i).map(r => r.reason).filter(Boolean);
+  const family = Boolean(previous.familyCheck?.applies);
+  const kind = /what should i do|what now|ماذا أفعل|ماذا علي/.test(q) ? 'do' : /is it safe|هل هو آمن|آمن/.test(q) ? 'safe' : /^(why|how|explain|can you explain|tell me more)|لماذا|كيف|اشرح/.test(q) ? 'why' : 'other';
+  if (ar) {
+    const signs = reasons.slice(0, 4).map(r => SIGN_AR[r] || r);
+    if (kind === 'why') return risky ? `لأن فيه ${COUNT_AR[signs.length] || signs.length + ' علامات تحذير'} معاً: ${listJoin(signs, 'و', '، ')}. كل علامة وحدها قد تكون بريئة، لكن اجتماعها هو أسلوب المحتالين.` : 'لم أرَ علامات تحذير قوية، لكن التحقق دائماً فكرة جيدة.';
+    if (kind === 'safe') return risky ? 'لا، ليس قبل أن تتحققي بنفسك على رقم تعرفينه مسبقاً.' : 'لا أرى علامات تحذير، لكن إن كان الأمر يتعلق بالمال فتحققي على رقم تعرفينه.';
+    if (kind === 'do') return risky ? `لا ترسلي شيئاً. ${family ? 'اسألي المتصل سؤال العائلة، ثم ' : ''}أغلقي الخط واتصلي على رقم تعرفينه مسبقاً. وإن كانت الأموال قد حُوّلت فاتصلي بالبنك فوراً على الرقم المطبوع على بطاقتك.` : 'لا حاجة للقلق. إن أردتِ، تحققي على رقم تعرفينه.';
+    return `أقصد الطلب الذي قيّمناه للتو. ${previous.response} ${previous.protectionPlan?.nextStep || ''}`.trim();
+  }
+  const signs = reasons.slice(0, 4).map(r => SIGN_EN[r] || (r.charAt(0).toLowerCase() + r.slice(1)));
+  const count = ['no', 'one', 'two', 'three', 'four'][signs.length] || String(signs.length);
+  if (kind === 'why') return risky ? `Because it has ${count} warning signs together: ${listJoin(signs, 'and')}. Each one alone can be innocent. Together, they are how scammers rush people.` : 'I didn’t see strong warning signs here, but checking is always a good idea.';
+  if (kind === 'safe') return risky ? 'No. Not until you have checked it yourself, on a number you already know.' : 'I don’t see warning signs, but if money is involved, check it on a number you already know.';
+  if (kind === 'do') return risky ? `Don’t send anything. ${family ? 'Ask the caller your family question, then hang up' : 'Hang up'} and call back on a number you already know. If money has already moved, call your bank now on the number printed on your card.` : 'Nothing to worry about here. If you like, check it on a number you already know.';
+  return `I’m referring to the request we just assessed. ${previous.response} ${previous.protectionPlan?.nextStep || ''}`.trim();
 }
 
 function aiRiskSummary(result) {
@@ -221,11 +252,13 @@ const server = http.createServer((req, res) => {
         if (typeof input.message !== 'string' || !input.message.trim()) return send(res, 400, { error: 'Please enter a message for Yumma.' });
         const session = conversationSessions.getOrCreate(input.sessionId);
         const message = input.message.trim().slice(0, 2000);
+        // The app's language (Arabic or English), if the person chose one. It changes the words of the reply only.
+        const replyLanguage = input.replyLanguage === 'ar' || input.replyLanguage === 'en' ? input.replyLanguage : null;
         const previous = session.previousAssessment;
         // A short question that points back at the last assessment ("Why is this risky?") is a follow-up.
         // A longer or self-contained message ("What time does the bank open on Saturday?") is assessed afresh.
         const wordCount = message.split(/\s+/).filter(Boolean).length;
-        const followUp = Boolean(previous && wordCount <= 7 && /^(why|how|what|can you explain|explain|tell me more|what should i do|what now|is it safe)\b/i.test(message));
+        const followUp = Boolean(previous && wordCount <= 7 && (/^(why|how|what|can you explain|explain|tell me more|what should i do|what now|is it safe)\b/i.test(message) || /^(لماذا|ليش|كيف|ماذا|ما الذي|هل هو آمن|هل|اشرح)/.test(message.trim())));
         let aiRisk = null;
         let assessment;
         let aiResult = null;
@@ -238,7 +271,7 @@ const server = http.createServer((req, res) => {
           aiResult = result;
           trace.step('ai_risk_signal', { provider: result.provider, status: result.status, level: signal ? signal.level : null, latencyMs: result.latencyMs ?? null, authority: 'may_raise_risk_only' }, result.latencyMs ?? undefined);
           const pipeline = [];
-          assessment = runSalmaJourney(message, { modelRiskSignal: signal, familyQuestions: familyCheckStore.list(profileFor(req)), trace: pipeline });
+          assessment = runSalmaJourney(message, { modelRiskSignal: signal, familyQuestions: familyCheckStore.list(profileFor(req)), trace: pipeline, replyLanguage });
           trace.absorb(pipeline);
           aiRisk = { ...aiRiskSummary(result), applied: Boolean(assessment.risk.modelSignal && assessment.risk.modelSignal.applied) };
           assessment.audit.aiRiskSignal = aiRisk;
@@ -273,15 +306,20 @@ const server = http.createServer((req, res) => {
         };
         const history = session.turns.slice(-6);
         let conversation;
+        // An Arabic reply stays on Yumma's own fixed wording: the model's safety checks on its text are written for English.
+        const arabicReply = (followUp ? (replyLanguage || previous.request?.replyLanguage || previous.request?.detectedLanguage) : assessment.request?.replyLanguage) === 'ar';
         try {
+          if (arabicReply) throw Object.assign(new Error('Arabic replies use Yumma’s fixed wording.'), { arabic: true });
           const model = await modelAdapter.explain({ message, risk: assessment.risk, policy: assessment.policy,
             context: personalContext, response: assessment.response,
             conversationHistory: history, previousAssessment: followUp ? previous : null });
           conversation = model.status === 'suggestion_only'
             ? { status: model.status, provider: model.provider, explanation: model.suggestion.explanation, source: 'bounded_model_suggestion' }
-            : { status: 'deterministic_fallback', provider: 'none', explanation: followUp ? followUpText(previous) : assessment.response, source: 'deterministic_policy_guidance' };
+            : { status: 'deterministic_fallback', provider: 'none', explanation: followUp ? followUpText(previous, message, replyLanguage) : assessment.response, source: 'deterministic_policy_guidance' };
         } catch (error) {
-          conversation = { status: 'provider_fallback', provider: 'none', explanation: followUp ? followUpText(previous) : assessment.response, source: 'deterministic_policy_guidance', note: error.message };
+          conversation = error.arabic
+            ? { status: 'deterministic_fallback', provider: 'none', explanation: followUp ? followUpText(previous, message, replyLanguage) : assessment.response, source: 'deterministic_policy_guidance' }
+            : { status: 'provider_fallback', provider: 'none', explanation: followUp ? followUpText(previous, message, replyLanguage) : assessment.response, source: 'deterministic_policy_guidance', note: error.message };
         }
         trace.step('explain', { source: conversation.source, status: conversation.status, provider: conversation.provider, fallbackReason: conversation.note || null });
         conversationSessions.addTurn(session, 'user', message);
@@ -303,6 +341,8 @@ const server = http.createServer((req, res) => {
           return send(res, 400, {error: 'Please enter a request for Yumma to assess.'});
         }
         const message = input.message.trim().slice(0, 2000);
+        // The app's language (Arabic or English), if the person chose one. It changes the words of the reply only.
+        const replyLanguage = input.replyLanguage === 'ar' || input.replyLanguage === 'en' ? input.replyLanguage : null;
         const trace = new Trace();
         trace.step('receive_input', { chars: message.length, preview: redact(message, 80) });
         const { result, signal } = await aiRiskSignal(message);
@@ -374,6 +414,24 @@ const server = http.createServer((req, res) => {
     }
     return send(res,405,{error:'Unsupported Calm-State Contract operation.'});
   }
+  // Android companion app: checks a notification it has just seen (WhatsApp, Messages, Gmail...).
+  // The message is checked and dropped: nothing is stored or logged, and no decision record is written here.
+  // If it needs attention, the app shows its own alert; the full check runs when the person taps it.
+  if (req.method === 'POST' && req.url === '/api/device/check') {
+    let body = ''; req.on('data', c => { body += c; if (body.length > 8000) req.destroy(); });
+    req.on('end', () => {
+      try {
+        const b = JSON.parse(body || '{}');
+        const message = typeof b.message === 'string' ? b.message.trim().slice(0, 4000) : '';
+        if (!message) return send(res, 400, { error: 'message is required' });
+        const a = runSalmaJourney(message, { familyQuestions: familyCheckStore.list(profileFor(req)) });
+        const top = (a.risk.matchedPatterns || [])[0];
+        return send(res, 200, { posture: a.protectionPlan.posture, level: a.risk.level, score: a.risk.score,
+          reason: top ? top.reason : ((a.risk.reasons || [])[0]?.reason || ''), stored: false, externalActionTaken: false });
+      } catch { return send(res, 400, { error: 'Invalid device check.' }); }
+    });
+    return;
+  }
   // Anonymous tester feedback: three taps, no personal details. Judges are counted separately.
   if (req.method === 'POST' && req.url === '/api/feedback') {
     let body = ''; req.on('data', c => { body += c; if (body.length > 2000) req.destroy(); });
@@ -403,7 +461,7 @@ const server = http.createServer((req, res) => {
       mode: 'local synthetic prototype with deterministic scam-pattern rules, optional AI risk signal (raise-only) and optional bounded language-model explanation',
       languageModel: { configured: modelAdapter.provider !== 'none', provider: modelAdapter.provider, authority: 'explanation_only' },
       aiRiskSignal: { configured: riskAdvisor.provider !== 'none', provider: riskAdvisor.provider, authority: 'may_raise_risk_only' },
-      capabilities: ['named UAE scam-pattern detection (19 patterns)','request extraction','profile-scoped context retrieval','Calm-State Contract recall','rule-based risk assessment','optional AI risk signal that can raise but never lower risk','multi-domain Life Ripple consequence graph with proportionate interventions','policy decision','local-only tool planning','decision audit','consented profile-scoped memory lifecycle','typed Personal Wisdom Graph with expiry and conflict flags','unified Personal Protection Orchestrator with staged decisions and explicit human-confirmation boundary','optional bounded language-model explanation with deterministic policy authority'],
+      capabilities: ['named UAE scam-pattern detection (20 patterns)','request extraction','profile-scoped context retrieval','Calm-State Contract recall','rule-based risk assessment','optional AI risk signal that can raise but never lower risk','multi-domain Life Ripple consequence graph with proportionate interventions','policy decision','local-only tool planning','decision audit','consented profile-scoped memory lifecycle','typed Personal Wisdom Graph with expiry and conflict flags','unified Personal Protection Orchestrator with staged decisions and explicit human-confirmation boundary','optional bounded language-model explanation with deterministic policy authority'],
       tools: ALLOWED_TOOLS,
       externalIntegrations: false
     });
