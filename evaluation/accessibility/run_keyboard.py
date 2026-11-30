@@ -5,7 +5,7 @@ BASE = sys.argv[1] if len(sys.argv) > 1 else 'http://localhost:4173/'
 from playwright.async_api import async_playwright
 async def run(p, lang):
     b = await p.chromium.launch(); page = await (await b.new_context(viewport={'width': 1280, 'height': 900})).new_page()
-    await page.add_init_script("try{sessionStorage.setItem('yumma-first-message','1');localStorage.setItem('yumma-voice','off');localStorage.setItem('yumma-lang','%s')}catch(e){}" % lang)
+    await page.add_init_script("try{sessionStorage.setItem('yumma-first-message','1');sessionStorage.setItem('yumma-tour','seen');localStorage.setItem('yumma-voice','off');localStorage.setItem('yumma-lang','%s')}catch(e){}" % lang)
     await page.goto(BASE); await page.wait_for_timeout(800)
     seen, nofocus = [], []
     for _ in range(80):

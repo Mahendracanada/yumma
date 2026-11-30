@@ -40,7 +40,11 @@ async def measure(page, targets):
     shot = Image.open(io.BytesIO(await page.screenshot())).convert('RGB')
     W, H = shot.size
     info = await page.evaluate("""ts => ts.map(t => { const el = document.querySelector(t); if (!el) return null;
-        const b = el.getBoundingClientRect(); const cs = getComputedStyle(el);
+        const b0 = el.getBoundingClientRect(); const cs = getComputedStyle(el);
+        // measure only the part a person can see: clip to every scrolling or clipping ancestor
+        let L = b0.left, T = b0.top, R = b0.right, B = b0.bottom;
+        for (let e = el.parentElement; e; e = e.parentElement) { const s = getComputedStyle(e); if (/(auto|scroll|hidden)/.test(s.overflowX + s.overflowY)) { const q = e.getBoundingClientRect(); L = Math.max(L, q.left); T = Math.max(T, q.top); R = Math.min(R, q.right); B = Math.min(B, q.bottom); } }
+        const b = { left: L, top: T, right: R, bottom: B, width: Math.max(0, R - L), height: Math.max(0, B - T) };
         const cx = Math.min(innerWidth - 1, Math.max(0, b.left + b.width / 2)), cy = Math.min(innerHeight - 1, Math.max(0, b.top + b.height / 2));
         const top = document.elementFromPoint(cx, cy);
         const vis = b.width > 0 && b.height > 0 && b.bottom > 0 && b.right > 0 && b.top < innerHeight && b.left < innerWidth && cs.visibility !== 'hidden' && !!top && (el.contains(top) || top.contains(el));
@@ -82,7 +86,7 @@ async def walk(p, lang, results, vw=1280, vh=900, tag=''):
     b = await p.chromium.launch()
     ctx = await b.new_context(viewport={'width': vw, 'height': vh}, bypass_csp=True, is_mobile=vw < 500, has_touch=vw < 500)
     page = await ctx.new_page()
-    await page.add_init_script("try{sessionStorage.setItem('yumma-first-message','1');localStorage.setItem('yumma-voice','off');}catch(e){}")
+    await page.add_init_script("try{sessionStorage.setItem('yumma-first-message','1');sessionStorage.setItem('yumma-tour','seen');localStorage.setItem('yumma-voice','off');}catch(e){}")
     await page.goto(BASE)
     await page.wait_for_timeout(300)
     # start each run with no saved promises
@@ -125,9 +129,42 @@ async def walk(p, lang, results, vw=1280, vh=900, tag=''):
     await axe(page, f'{L} larger text', results)
     await b.close()
 
+async def tour_walk(p, results, vw=1280, vh=900, tag=''):
+    """Salma's story and the five-step guided walk-through, as a judge first meets them."""
+    b = await p.chromium.launch()
+    ctx = await b.new_context(viewport={'width': vw, 'height': vh}, bypass_csp=True, is_mobile=vw < 500, has_touch=vw < 500)
+    page = await ctx.new_page()
+    await page.add_init_script("try{localStorage.setItem('yumma-voice','off');localStorage.setItem('yumma-lang','en');}catch(e){}")
+    await page.goto(BASE)
+    await page.evaluate("""async () => { for (const [u, k] of [['/api/calm-contract/salma-demo', 'contracts'], ['/api/family-check/salma-demo', 'questions']]) {
+      const d = await (await fetch(u)).json();
+      for (const c of d[k] || []) await fetch(u + '/' + c.id, { method: 'DELETE', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ consent: { granted: true, purpose: 'reset' } }) }); } }""")
+    await page.reload(); await page.wait_for_timeout(700)
+    L = 'EN' + tag
+    await axe(page, f'{L} story (landing)', results)
+    await page.click('#tourStart'); await page.wait_for_timeout(500)
+    async def next_ready(prefix, timeout=90000):
+        await page.wait_for_function("p => { const b = document.querySelector('#tourAction'); return b && !b.disabled && b.textContent.startsWith(p); }", arg=prefix, timeout=timeout)
+    for i, label in enumerate(['promise', 'family question', 'message arrives']):
+        await axe(page, f'{L} walk-through {i + 1}: {label}', results)
+        await page.click('#tourAction')
+        await next_ready('Check with Yumma' if i == 2 else 'Next')
+        if i < 2: await page.click('#tourAction'); await page.wait_for_timeout(300)
+    await page.click('#tourAction'); await page.wait_for_timeout(1900)
+    await axe(page, f'{L} walk-through 4: Yumma steps in', results)
+    await next_ready('Next', 120000)
+    await page.click('#tourAction'); await page.wait_for_timeout(400)
+    await axe(page, f'{L} walk-through 5: Salma decides', results)
+    await page.click('#tourAction'); await next_ready('See how')
+    await page.click('#tourAction'); await page.wait_for_timeout(400)
+    await axe(page, f'{L} walk-through complete', results)
+    await b.close()
+
 async def main():
     results = []
     async with async_playwright() as p:
+        await tour_walk(p, results)
+        await tour_walk(p, results, 390, 844, ' phone')
         for lang in ['en', 'ar']:
             await walk(p, lang, results)
             await walk(p, lang, results, 390, 844, ' phone')

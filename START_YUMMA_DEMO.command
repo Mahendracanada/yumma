@@ -38,6 +38,6 @@ node <<'NODE'
   console.log('Ready: promise saved; family question saved (demo answer: Turtle).');
 })().catch(e => { console.error(e.message); process.exit(1); });
 NODE
-echo "Yumma is ready at http://127.0.0.1:4173 — record your promise in the browser before filming."
+echo "Yumma is ready at http://127.0.0.1:4173. Salma's story opens first: click Walk through it with Salma."
 open "http://127.0.0.1:4173"
 wait "$SERVER_PID"

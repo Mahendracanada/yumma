@@ -408,9 +408,11 @@ function countCheck() { checksToday++; try { sessionStorage.setItem('yumma-check
 paintChecks();
 
 let inflight = false, askGen = 0;
+const emit = (name, detail) => { try { window.dispatchEvent(new CustomEvent(name, { detail })); } catch {} };
 async function ask(message, { forwarded = false, from = '' } = {}) {
   if (inflight) return; inflight = true;
   const gen = ++askGen;
+  emit('yumma:check', { forwarded, message });
   Speech.cancel(); yummaVoice.stop(); if (!overlay.hidden) { skipOverlay = true; clearCalmPause(); closeOverlay(); }
   goTab('chat'); setSuggestions([]);
   if (forwarded) addForwarded(message, from); else addMine(message);
@@ -425,7 +427,7 @@ async function ask(message, { forwarded = false, from = '' } = {}) {
   const a = p.assessment; const posture = a.protectionPlan?.posture || 'INFORMATIONAL';
   const pressured = !p.isFollowUp && (posture === 'PAUSE_AND_PROTECT' || posture === 'VERIFY');
   if (!p.isFollowUp) countCheck();
-  if (pressured) { await intervene(p, gen); if (gen !== askGen) return; renderCards(p); setSuggestions(['sug.why', 'sug.do', 'sug.safe']); if (!(a.familyCheck?.applies && a.familyCheck.questions?.length)) setTimeout(offerFeedback, 1500); }
+  if (pressured) { await intervene(p, gen); if (gen !== askGen) return; renderCards(p); emit('yumma:cards', { posture, level: a.risk.level, family: Boolean(a.familyCheck?.questions?.length) }); setSuggestions(['sug.why', 'sug.do', 'sug.safe']); if (!(a.familyCheck?.applies && a.familyCheck.questions?.length)) setTimeout(offerFeedback, 1500); }
   else { const text = p.conversation?.explanation || a.response; const row = addYumma(text); setSuggestions(p.isFollowUp ? ['sug.do'] : []); await speakInChat(text, row); if (!p.isFollowUp && gen === askGen) offerFeedback(); }
 }
 
@@ -500,7 +502,7 @@ function closeOverlay() {
   if (pauseUntil > Date.now()) return;
   clearCalmPause();
   overlay.classList.remove('in'); overlay.classList.add('out');
-  setTimeout(() => { overlay.hidden = true; overlay.classList.remove('out'); ovHolo.classList.remove('speaking', 'listening'); }, 420);
+  setTimeout(() => { overlay.hidden = true; overlay.classList.remove('out'); ovHolo.classList.remove('speaking', 'listening'); emit('yumma:overlay-closed'); }, 420);
 }
 $('#ovContinue').addEventListener('click', () => { skipOverlay = true; Speech.cancel(); yummaVoice.stop(); closeOverlay(); });
 $('#ovPromise').addEventListener('click', () => { Speech.cancel(); playPromiseInOverlay(); });
@@ -534,7 +536,7 @@ async function checkFamily(id, answer, out) {
   if (!answer || !answer.trim()) { out.textContent = t('fam.typeFirst'); out.className = 'family-result'; return; }
   try {
     const d = await postJSON(`/api/family-check/${PROFILE}/${encodeURIComponent(id)}/verify`, { answer });
-    out.className = `family-result ${d.result}`;
+    out.className = `family-result ${d.result}`; emit('yumma:family-result', { result: d.result });
     const g = LANG === 'ar' && I18N.STR.ar[`fam.${d.result}`] ? t(`fam.${d.result}`) : String(d.guidance || ''); const cut = g.indexOf('. ') + 1;
     out.innerHTML = `<span class="fr-badge">${d.result === 'MATCH' ? '✓' : d.result === 'LOCKED' ? '⏸' : '✗'}</span><span>${cut > 0 ? `<b>${escapeHtml(g.slice(0, cut))}</b>${escapeHtml(g.slice(cut))}` : escapeHtml(g)}</span>`;
     scrollChat();
@@ -744,4 +746,129 @@ const autoDemo = (() => {
   let timer = null; let seen = false; try { seen = sessionStorage.getItem('yumma-first-message') === '1'; } catch {}
   if (!seen && !NATIVE) timer = setTimeout(() => { try { sessionStorage.setItem('yumma-first-message', '1'); } catch {} const f = PRESET_TEXT[LANG === 'ar' ? 'family-new-number-ar' : 'family-new-number']; notify(f.text, f.from); }, 3500);
   return { cancel() { clearTimeout(timer); try { sessionStorage.setItem('yumma-first-message', '1'); } catch {} } };
+})();
+
+// ---------------------------------------------------------------- guided walk-through: Salma's story, then five steps, one at a time
+const Tour = (() => {
+  const story = $('#story'), card = $('#tour');
+  if (!story || !card) return { start() {}, exit() {} };
+  const STD = PROMISE_LIB.STANDARD_PROMISES.find(s => s.id === 'new-number');
+  const FQ = { question: 'What did we call Grandma’s old green car?', answer: 'Turtle' };
+  const SCAMMER_GUESS = 'Bluebird';
+  const msg = () => PRESET_TEXT[LANG === 'ar' ? 'family-new-number-ar' : 'family-new-number'];
+  const promiseText = () => PROMISE_LIB.textIn(STD, LANG);
+  let active = false, step = 0, phase = 'act';
+
+  async function say(text) { for (const line of Speech.sentences(text)) { if (!active) return; await Speech.speakLine(line); } }
+  async function ensurePromise() {
+    await loadPromises();
+    if (promises.some(p => p.commitment === promiseText())) return;
+    await postJSON(`/api/calm-contract/${PROFILE}`, { contract: { commitment: promiseText(), triggers: STD.triggers, selfAttestedCalm: true }, consent: { granted: true, purpose: 'Remind me of my own promise when a message pressures me' } });
+    await loadPromises();
+  }
+  async function ensureFamily() {
+    const d = await (await fetch(`/api/family-check/${PROFILE}`)).json();
+    if (!(d.questions || []).some(q => q.question === FQ.question)) await postJSON(`/api/family-check/${PROFILE}`, { question: FQ, consent: { granted: true, purpose: 'Family verification against impersonation and cloned voices' } });
+    await loadFamily();
+  }
+  function answerAsScammer() {
+    const forms = $$('#chat .family-card form'); const f = forms[forms.length - 1];
+    if (!f) return false;
+    f.querySelector('input').value = SCAMMER_GUESS;
+    if (f.requestSubmit) f.requestSubmit(); else f.querySelector('button').click();
+    return true;
+  }
+
+  const STEPS = [
+    { title: 'While calm, Salma makes a promise',
+      body: () => `<p>On a quiet day, Salma chooses the promise she wants Yumma to keep for her:</p><p class="tq" dir="auto">${escapeHtml(quote(promiseText()))}</p><p>In the app she records it in her own voice. In this walk-through, Yumma reads it aloud.</p>`,
+      look: 'The phone opens Salma’s promises.', action: 'Save Salma’s promise',
+      run: async () => { await ensurePromise(); goTab('promises'); $('#tourAction').textContent = 'Yumma is reading it aloud…'; await say(promiseText()); } },
+    { title: 'She sets a family question',
+      body: () => `<p>A cloned voice can sound exactly like Omar. It cannot know what only the family knows, so Salma sets a question:</p><p class="tq">“${escapeHtml(FQ.question)}”</p><p>Yumma keeps only a salted hash of the answer, never the answer itself.</p>`,
+      look: 'The phone opens the family question.', action: 'Save the family question',
+      run: async () => { await ensureFamily(); goTab('family'); } },
+    { title: 'The scam message arrives',
+      body: () => `<p>Days later, while Salma is busy, this arrives from a number she does not know:</p><p class="tq" dir="auto">${escapeHtml(quote(msg().text))}</p><p>It carries the signs scammers rely on: a new number, money today, and “don’t call”.</p>`,
+      look: 'Then tap “Check with Yumma” on the phone, or use the button here.', action: 'Send the message to Salma’s phone',
+      run: async () => { goTab('home'); notify(msg().text, msg().from); },
+      action2: 'Check with Yumma', run2: () => $('#notifCheck').click() },
+    { title: 'Yumma steps in',
+      body: () => `<p>Yumma recognises the pattern and appears on Salma’s phone. She:</p><ul><li>names what she noticed: a new number, a money request and a request not to call</li><li>holds a <b>30-second calm pause</b>, so nothing can be rushed</li><li>plays back <b>Salma’s own promise</b></li><li>tells her to ask the caller the <b>family question</b></li></ul><p>Yumma does not block, move money or contact anyone. She gives Salma back her own judgement.</p>`,
+      look: 'Listen to Yumma. The walk-through moves on when the pause ends.', wait: 'yumma:cards', waitLabel: 'Yumma is pausing with Salma…' },
+    { title: 'Salma decides',
+      body: () => `<p>Salma asks the caller the family question. A scammer can only guess.</p><p>Type a guess into the family question card on the phone, or let the walk-through answer as the scammer would: <b>“${SCAMMER_GUESS}”</b>.</p>`,
+      look: 'The family question card is in the chat on the phone.', action: 'Answer as the caller would',
+      run: async () => { if (!answerAsScammer()) throw new Error('The family question card is not on the phone yet.'); }, wait: 'yumma:family-result', waitLabel: 'Checking the answer…' }
+  ];
+  const FINISH = { title: 'Salma kept her money',
+    body: () => `<p>The answer did not match, so Yumma told Salma to hang up and call Omar on the number she already knows. He was fine; his phone had never broken.</p><p><b>No money left her account, and Salma made every decision herself.</b></p><p class="tour-next-h">Now try it yourself</p><div class="tour-links"><button type="button" class="secondary" data-tour-go="own">Send your own test message</button><button type="button" class="secondary" data-tour-go="trace">See each step Yumma took</button><button type="button" class="secondary" data-tour-go="arabic">Watch it in Arabic</button><button type="button" class="secondary" data-tour-go="again">Start again</button></div>` };
+
+  const btn = $('#tourAction'), back = $('#tourBack');
+  function paint() {
+    const s = STEPS[step] || FINISH; const fin = step >= STEPS.length;
+    $('#tourCount').textContent = fin ? 'WALK-THROUGH COMPLETE' : `STEP ${step + 1} OF ${STEPS.length}`;
+    $('#tourTitle').textContent = s.title;
+    $('#tourBody').innerHTML = s.body();
+    $('#tourLook').hidden = fin; $('#tourLookText').textContent = s.look || '';
+    $$('#tourDots li').forEach((d, k) => { d.className = k < step ? 'done' : k === step ? 'on' : ''; });
+    btn.hidden = fin;
+    if (phase === 'act') { btn.disabled = false; btn.textContent = s.action; }
+    else if (phase === 'act2') { btn.disabled = false; btn.textContent = s.action2; }
+    else if (phase === 'wait') { btn.disabled = true; btn.textContent = s.waitLabel || 'Working…'; }
+    else { btn.disabled = false; btn.textContent = step + 1 < STEPS.length ? `Next: ${STEPS[step + 1].title}` : 'See how it ends'; }
+    back.hidden = fin || step === 0 || step > 2; back.disabled = phase === 'wait';
+  }
+  function go(i) { step = i; const s = STEPS[i]; phase = !s ? 'done' : s.action ? 'act' : s.wait ? 'wait' : 'next'; paint(); card.scrollTop = 0; }
+  btn.addEventListener('click', async () => {
+    const s = STEPS[step]; if (!s) return;
+    if (phase === 'next') return go(step + 1);
+    if (phase === 'act2') { phase = 'wait'; paint(); s.run2(); return; }
+    if (phase !== 'act') return;
+    btn.disabled = true; btn.textContent = 'Working…';
+    try { await s.run(); }
+    catch (e) { phase = 'act'; paint(); $('#tourBody').insertAdjacentHTML('beforeend', `<p class="tour-err">${escapeHtml(e.message)}</p>`); return; }
+    if (!active || STEPS[step] !== s) return;
+    phase = s.action2 ? 'act2' : s.wait ? 'wait' : 'next'; paint();
+  });
+  back.addEventListener('click', () => { if (step > 0) { Speech.cancel(); go(step - 1); } });
+  // The phone can move the story on by itself: a tap on “Check with Yumma”, the end of the pause, an answer typed on the phone.
+  window.addEventListener('yumma:check', e => { if (active && step === 2 && e.detail?.forwarded) go(3); });
+  window.addEventListener('yumma:cards', () => { if (active && step === 3) { phase = 'next'; paint(); } });
+  window.addEventListener('yumma:family-result', () => { if (active && step === 4) { phase = 'next'; paint(); } });
+  card.addEventListener('click', e => {
+    const k = e.target.closest('[data-tour-go]')?.dataset.tourGo; if (!k) return;
+    if (k === 'again') return start();
+    exit();
+    if (k === 'own') { $('#hood').classList.add('open'); goTab('home'); setTimeout(() => { $('#customMsg').scrollIntoView({ behavior: 'smooth', block: 'center' }); $('#customMsg').focus(); }, 300); }
+    if (k === 'trace') { $('#hood').classList.add('open'); setTimeout(() => $('#liveTrace').scrollIntoView({ behavior: 'smooth', block: 'start' }), 300); }
+    if (k === 'arabic') { if (LANG !== 'ar') $('#langBtn').click(); setTimeout(() => { goTab('home'); const m = PRESET_TEXT['family-new-number-ar']; notify(m.text, m.from); }, 900); }
+  });
+
+  function start() {
+    try { autoDemo.cancel(); } catch {} hideNotif(); Speech.cancel();
+    story.hidden = true; document.body.classList.remove('story-on');
+    active = true; document.body.classList.add('touring'); card.hidden = false; go(0);
+    try { sessionStorage.setItem('yumma-tour', 'seen'); } catch {}
+    card.focus?.(); window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function exit() {
+    active = false; card.hidden = true; document.body.classList.remove('touring');
+    story.hidden = true; document.body.classList.remove('story-on');
+    try { sessionStorage.setItem('yumma-tour', 'seen'); } catch {}
+  }
+  $('#tourStart').addEventListener('click', start);
+  $('#tourSkip').addEventListener('click', exit);
+  $('#tourExit').addEventListener('click', () => { Speech.cancel(); exit(); });
+  $('#tourAgain').addEventListener('click', start);
+
+  // First visit: Salma's story comes first (not inside the Android app, and not when ?explore is in the link).
+  let seen = false; try { seen = sessionStorage.getItem('yumma-tour') === 'seen'; } catch {}
+  if (!NATIVE && !seen && !/[?&]explore\b/.test(location.search)) {
+    try { autoDemo.cancel(); } catch {}
+    story.hidden = false; document.body.classList.add('story-on'); hydrateIcons(story);
+    setTimeout(() => $('#tourStart').focus(), 50);
+  }
+  hydrateIcons(card);
+  return { start, exit };
 })();

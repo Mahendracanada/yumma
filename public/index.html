@@ -10,6 +10,31 @@
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
+<section class="story" id="story" aria-labelledby="storyTitle" hidden>
+  <div class="story-in">
+    <div class="story-text">
+      <div class="brand"><span class="mark">Y</span><div><b>YUMMA</b><small>LIFE INTELLIGENCE</small></div></div>
+      <p class="eyebrow">A TWO-MINUTE WALK-THROUGH</p>
+      <h1 id="storyTitle">Meet Salma.</h1>
+      <p class="lede">Salma lives in Dubai. Her son Omar studies abroad, and when he needs help, she sends money. Scammers know this.</p>
+      <p class="lede">One evening a message arrives from a number she does not know: <q>Hi Mum, it’s me. My phone broke, this is my new number. I need AED 4,000 today. Please don’t call.</q> Worried, she could send it in two minutes.</p>
+      <blockquote class="user-story"><b>Salma’s user story</b>As a mother, I want the promise I made while calm to come back to me, in my own voice, when a message pressures me, so that I stop and check with my family before any money leaves.</blockquote>
+      <div class="story-actions"><button class="primary" id="tourStart" type="button">Walk through it with Salma</button><button class="linkish" id="tourSkip" type="button">Skip, I’ll explore on my own</button></div>
+      <p class="sound"><span data-icon="speaker"></span>Sound on: Yumma speaks. Salma is a synthetic user; use test messages only.</p>
+    </div>
+    <div class="story-side">
+      <figure class="story-fig"><img class="story-portrait" src="/yumma-portrait.jpg" alt="Yumma, the AI agent, shown as a woman in an emerald headscarf"><figcaption><b>Yumma</b>, the AI agent that looks after Salma</figcaption></figure>
+      <p class="eyebrow">WHAT YOU WILL SEE</p>
+      <ol class="story-steps">
+        <li><span>1</span><div><b>Salma makes a promise</b>while she is calm.</div></li>
+        <li><span>2</span><div><b>She sets a family question</b>only her family can answer.</div></li>
+        <li><span>3</span><div><b>The scam message arrives</b>on her phone.</div></li>
+        <li><span>4</span><div><b>Yumma steps in</b>with a pause and Salma’s own promise.</div></li>
+        <li><span>5</span><div><b>Salma decides</b>and the money stays with her.</div></li>
+      </ol>
+    </div>
+  </div>
+</section>
 <header class="topbar">
   <div class="brand"><span class="mark">Y</span><div><b>YUMMA</b><small>LIFE INTELLIGENCE</small></div></div>
   <span class="local" id="modeTag">SYNTHETIC DEMO</span>
@@ -27,7 +52,18 @@
     </ol>
     <p class="sound"><span data-icon="speaker"></span>Sound on: Yumma speaks.</p>
     <p class="judge-note" id="judgeNote" hidden>Judge link: this is your own private copy of Salma, a synthetic user. Please use test messages only.</p>
+    <button class="secondary tour-again" id="tourAgain" type="button">Start the guided walk-through</button>
     <div class="chips"><span>Calm-State Contract</span><span>Your own voice</span><span>Family question</span><span>20 UAE scam patterns</span></div>
+  </section>
+
+  <section class="tour" id="tour" aria-labelledby="tourTitle" hidden>
+    <ol class="tour-dots" id="tourDots" aria-hidden="true"><li></li><li></li><li></li><li></li><li></li></ol>
+    <p class="eyebrow" id="tourCount">STEP 1 OF 5</p>
+    <h2 id="tourTitle">While calm, Salma makes a promise</h2>
+    <div class="tour-body" id="tourBody" aria-live="polite"></div>
+    <p class="tour-look" id="tourLook"><span data-icon="phone"></span><span id="tourLookText"></span></p>
+    <div class="tour-actions"><button class="primary" id="tourAction" type="button">Save Salma’s promise</button><button class="secondary" id="tourBack" type="button">Back</button></div>
+    <button class="linkish" id="tourExit" type="button">Leave the walk-through</button>
   </section>
 
   <section class="phone-wrap" aria-label="The Yumma app on Salma’s phone">
@@ -60,7 +96,7 @@
         </section>
 
         <section class="screen" id="screen-chat" aria-label="Chat with Yumma" data-i18n-aria="tab.chat">
-          <div class="chat" id="chat" aria-live="polite"></div>
+          <div class="chat" id="chat" role="log" aria-live="polite" tabindex="0" aria-label="Conversation with Yumma" data-i18n-aria="aria.chat"></div>
           <div class="suggest" id="suggest"></div>
           <form class="composer" id="composer" autocomplete="off">
             <button type="button" class="icon-btn" id="micBtn" aria-label="Speak to Yumma" data-i18n-aria="aria.speak"><span data-icon="mic"></span></button>
