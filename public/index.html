@@ -7,7 +7,7 @@
 <meta name="description" content="Yumma, a pre-commitment AI agent that protects a family the way a mother does.">
 <title>Yumma · Life Intelligence</title>
 <link rel="icon" href="/yumma-portrait.jpg">
-<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/style.css?v=2.10.0d">
 </head>
 <body>
 <section class="story" id="story" aria-labelledby="storyTitle" hidden>
@@ -72,13 +72,17 @@
       <div class="statusbar"><span id="clock">9:41</span><span class="island" aria-hidden="true"></span><span class="sb-icons" data-icon="status"></span></div>
 
       <section class="onboard" id="onboard" aria-label="Set up Yumma" hidden>
-        <div class="ob-pane" data-ob="sign">
-          <div class="ob-hero"><img src="/yumma-portrait.jpg" alt=""></div>
-          <p class="eyebrow" data-i18n="ob.eyebrow">YUMMA · YOUR PERSONAL AI AGENT</p>
-          <h2 data-i18n="ob.signTitle">Welcome to Yumma</h2>
-          <p class="ob-lede" data-i18n="ob.signLede">Sign on to switch on your protection.</p>
-          <button class="primary wide" type="button" data-ob-go="new" data-i18n="ob.new">I’m new: create my Yumma</button>
-          <button class="secondary wide" type="button" data-ob-go="returning" data-i18n="ob.returning">I’ve used Yumma before</button>
+        <div class="ob-pane ob-splash" data-ob="sign">
+          <div class="ob-brand">
+            <span class="ob-ring" aria-hidden="true"><span>Y</span></span>
+            <h2 class="ob-word">Yumma</h2>
+            <p class="ob-word-ar" lang="ar" aria-hidden="true">يمّا</p>
+            <p class="ob-tag" data-i18n="ob.tagline">Protects you the way a mother does.</p>
+          </div>
+          <div class="ob-choices">
+            <button class="primary wide ob-big" type="button" data-ob-go="new"><b data-i18n="ob.new">I’m new to Yumma</b><small data-i18n="ob.newSub">Set up in under a minute</small></button>
+            <button class="ob-big ob-outline wide" type="button" data-ob-go="returning"><b data-i18n="ob.returning">I already use Yumma</b><small data-i18n="ob.returningSub">Sign in on this phone</small></button>
+          </div>
         </div>
         <div class="ob-pane" data-ob="verify" hidden>
           <p class="eyebrow" id="obVerifyEyebrow" data-i18n="ob.newEyebrow">NEW USER</p>
@@ -260,8 +264,8 @@
     <p class="note foot">Synthetic user and test messages only. Yumma never moves money, handles a code or contacts anyone on its own.</p>
   </aside>
 </main>
-<script src="/i18n.js"></script>
-<script src="/standard-promises.js"></script>
-<script src="/app.js"></script>
+<script src="/i18n.js?v=2.10.0d"></script>
+<script src="/standard-promises.js?v=2.10.0d"></script>
+<script src="/app.js?v=2.10.0d"></script>
 </body>
 </html>

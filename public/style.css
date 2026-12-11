@@ -561,3 +561,22 @@ body.touring .stage{grid-template-columns:minmax(320px,430px) 400px}
 .ob-hello{font:italic 17px/1.5 var(--serif);color:#fff;margin:4px 0 14px}
 .eyebrow.ok{color:#5fd3a0}
 .phone[lang=ar] .ob-hello{font-style:normal}
+/* first-open splash: wordmark and tagline, then two clear choices */
+.ob-splash{justify-content:space-between;padding:6px 0 4px}
+.ob-brand{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;animation:obRise .9s ease both}
+.ob-ring{display:grid;place-items:center;width:84px;height:84px;border-radius:50%;border:2px solid var(--gold-1);box-shadow:0 0 50px #2fbf8e40,inset 0 0 24px #d6b26322;margin-bottom:10px}
+.ob-ring span{font:500 44px/1 var(--serif);color:var(--gold-2)}
+.ob-word{font:600 58px/1 var(--serif)!important;letter-spacing:.01em;margin:0;background:linear-gradient(180deg,#f6e7bf,#c99d4f);-webkit-background-clip:text;background-clip:text;color:transparent!important}
+.ob-word-ar{margin:0;font:500 24px/1.2 "Noto Naskh Arabic","Geeza Pro",serif;color:#cfe3da;letter-spacing:0}
+.ob-tag{margin:10px 0 0;font:italic 18px/1.35 var(--serif);color:#e6efe9;max-width:16em}
+.ob-choices{display:grid;gap:10px;animation:obRise .9s .5s ease both}
+.ob-big{display:flex;flex-direction:column;align-items:center;gap:2px;padding:14px 16px!important;border-radius:16px!important;min-height:64px}
+.ob-big b{font-size:16px}
+.ob-big small{font-size:12px;font-weight:600;opacity:.78}
+.ob-outline{background:transparent;border:1.5px solid var(--gold-1);color:var(--gold-2)}
+.ob-outline small{color:#cfe3da;opacity:1}
+@keyframes obRise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.ob-brand,.ob-choices{animation:none}}
+.ob-word{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:#e9cd86!important;text-shadow:0 2px 24px #d6b26340}
+.ob-big small{opacity:1}
+.primary.ob-big small{color:#3b2c0c}

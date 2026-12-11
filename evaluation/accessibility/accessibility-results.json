@@ -12,7 +12,7 @@
  ],
  "contrast": {
   "method": "axe cannot decide contrast on gradient and image backgrounds, so each such text element was measured on the rendered screen: text colour against the most common background colour behind it, WCAG formula, 4.5:1 for normal text and 3:1 for large text; only the visible part of each element is measured, and elements hidden under another layer were skipped",
-  "measured": 1100,
+  "measured": 1115,
   "belowAA": 0,
   "lowestRatio": 4.98
  },
@@ -43,7 +43,7 @@
    "screen": "EN walk-through 1: switch Yumma on",
    "violations": 0,
    "rulesPassed": 21,
-   "contrastMeasured": 19,
+   "contrastMeasured": 22,
    "contrastBelowAA": 0
   },
   {
@@ -99,7 +99,7 @@
    "screen": "EN phone walk-through 1: switch Yumma on",
    "violations": 0,
    "rulesPassed": 21,
-   "contrastMeasured": 13,
+   "contrastMeasured": 16,
    "contrastBelowAA": 0
   },
   {
@@ -127,7 +127,7 @@
    "screen": "EN phone walk-through 5: Yumma steps in",
    "violations": 0,
    "rulesPassed": 28,
-   "contrastMeasured": 18,
+   "contrastMeasured": 19,
    "contrastBelowAA": 0
   },
   {
@@ -148,7 +148,7 @@
    "screen": "EN set-up: sign on",
    "violations": 0,
    "rulesPassed": 29,
-   "contrastMeasured": 30,
+   "contrastMeasured": 33,
    "contrastBelowAA": 0
   },
   {
@@ -225,7 +225,7 @@
    "screen": "EN phone set-up: sign on",
    "violations": 0,
    "rulesPassed": 29,
-   "contrastMeasured": 5,
+   "contrastMeasured": 8,
    "contrastBelowAA": 0
   },
   {
@@ -309,7 +309,7 @@
    "screen": "AR set-up: sign on",
    "violations": 0,
    "rulesPassed": 29,
-   "contrastMeasured": 28,
+   "contrastMeasured": 30,
    "contrastBelowAA": 0
   },
   {
@@ -365,7 +365,7 @@
    "screen": "AR Yumma steps in (overlay)",
    "violations": 0,
    "rulesPassed": 29,
-   "contrastMeasured": 30,
+   "contrastMeasured": 29,
    "contrastBelowAA": 0
   },
   {
@@ -386,7 +386,7 @@
    "screen": "AR phone set-up: sign on",
    "violations": 0,
    "rulesPassed": 29,
-   "contrastMeasured": 3,
+   "contrastMeasured": 4,
    "contrastBelowAA": 0
   },
   {
