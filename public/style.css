@@ -588,3 +588,5 @@ body.touring .stage{grid-template-columns:minmax(320px,430px) 400px}
 .ob-chip i{font-style:normal;opacity:.8;margin-inline-start:4px}
 
 .ob-how{display:block;margin:6px auto 0;font-size:14px}
+.chip-btn.act{background:#163d33;color:#f3e3b5;border-color:#4d7d6d}
+#suggest{flex-wrap:wrap;overflow:visible}

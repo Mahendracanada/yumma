@@ -485,9 +485,38 @@ async function speakInChat(text, row) {
 let suggestKeys = [];
 function setSuggestions(keys) {
   suggestKeys = keys;
-  $('#suggest').innerHTML = keys.map(k => `<button type="button" class="chip-btn" dir="auto">${escapeHtml(t(k))}</button>`).join('');
+  $('#suggest').innerHTML = keys.map(k => k.startsWith('act.')
+    ? `<button type="button" class="chip-btn act" data-act="${k}" dir="auto">${escapeHtml(t(k))}</button>`
+    : `<button type="button" class="chip-btn" dir="auto">${escapeHtml(t(k))}</button>`).join('');
 }
-$('#suggest').addEventListener('click', e => { const b = e.target.closest('.chip-btn'); if (b) ask(b.textContent, {}); });
+// Action chips: Yumma offers the next step instead of leaving the person with a dead end.
+function chatAction(k) {
+  const input = $('#chatInput');
+  if (k === 'act.home') { Speech.cancel(); setSuggestions([]); goTab('home'); return; }
+  if (k === 'act.promises') { Speech.cancel(); goTab('promises'); return; }
+  if (k === 'act.family') { Speech.cancel(); goTab('family'); return; }
+  const prompt = { 'act.paste': 'chat.askPaste', 'act.more': 'chat.askMore', 'act.another': 'chat.askAnother' }[k];
+  if (prompt) { addMine(t(k)); const text = t(prompt); const row = addYumma(text); setSuggestions(['act.home']); input.placeholder = t(k === 'act.more' ? 'chat.phMore' : 'chat.phPaste'); input.focus(); speakInChat(text, row); }
+}
+$('#suggest').addEventListener('click', e => { const b = e.target.closest('.chip-btn'); if (!b) return; if (b.dataset.act) chatAction(b.dataset.act); else ask(b.textContent, {}); });
+
+// Small talk ("ok", "thank you", "hi") gets a warm answer and a choice of next steps, not a scam check.
+const SMALL_TALK = [
+  [/^(ok(ay)?|k|alright|all right|fine|got it|understood|sure|noted|cool|great|good|perfect|done|yes|yeah|yep|no|nope|حسنا|حسناً|تمام|طيب|نعم|لا|اوكي|أوكي)[\s.!]*$/i, 'chat.ack'],
+  [/^(thank(s| you)( so much| very much)?|thx|ty|many thanks|thank you yumma|thanks yumma|شكرا|شكراً|شكرا لك|مشكورة|يعطيك العافية)[\s.!]*$/i, 'chat.thanks'],
+  [/^(hi|hello|hey|salam|salaam|as-?salaam?u? ?alaykum|good (morning|afternoon|evening)|مرحبا|السلام عليكم|أهلا|اهلا|صباح الخير|مساء الخير)[\s.!,]*(yumma)?[\s.!]*$/i, 'chat.hello'],
+  [/^(bye|goodbye|see you|that'?s all|nothing else|no more|مع السلامة|باي|لا شيء)[\s.!]*$/i, 'chat.bye'],
+  [/^(help|what can you do|who are you|what is yumma|ساعديني|من أنت|ماذا تفعلين)[\s.?!]*$/i, 'chat.help']
+];
+function smallTalk(message) {
+  const m = message.trim();
+  for (const [re, key] of SMALL_TALK) if (re.test(m)) return key;
+  return null;
+}
+const SMALL_TALK_NEXT = { 'chat.ack': ['act.more', 'act.another', 'act.home'], 'chat.thanks': ['act.another', 'act.home'], 'chat.hello': ['act.paste', 'act.promises', 'act.home'], 'chat.bye': ['act.home'], 'chat.help': ['act.paste', 'act.promises', 'act.family', 'act.home'] };
+async function reply(key, next) {
+  const text = t(key); const row = addYumma(text); setSuggestions(next); await speakInChat(text, row);
+}
 $('#composer').addEventListener('submit', e => { e.preventDefault(); const t = $('#chatInput').value.trim(); if (!t) return; $('#chatInput').value = ''; ask(t, {}); });
 
 let checksToday = 0; try { checksToday = Number(sessionStorage.getItem('yumma-checks') || 0); } catch {}
@@ -502,8 +531,10 @@ async function ask(message, { forwarded = false, from = '' } = {}) {
   const gen = ++askGen;
   emit('yumma:check', { forwarded, message });
   Speech.cancel(); yummaVoice.stop(); if (!overlay.hidden) { skipOverlay = true; clearCalmPause(); closeOverlay(); }
-  goTab('chat'); setSuggestions([]);
+  goTab('chat'); setSuggestions([]); $('#chatInput').placeholder = t('chat.placeholder');
   if (forwarded) addForwarded(message, from); else addMine(message);
+  const talk = !forwarded && smallTalk(message);
+  if (talk) { const ty = addTyping(); await sleep(500); ty.remove(); inflight = false; await reply(talk, SMALL_TALK_NEXT[talk]); return; }
   const typing = addTyping(); Hood.running();
   $('#hdrStatus').textContent = t('app.checking');
   let p;
@@ -511,12 +542,18 @@ async function ask(message, { forwarded = false, from = '' } = {}) {
   try { p = await postJSON('/api/conversation', LANG === 'ar' ? { message, sessionId, replyLanguage: 'ar' } : { message, sessionId }); }
   catch (e) { typing.remove(); addYumma(t('chat.error', { err: e.message })); $('#hdrStatus').textContent = t('app.status'); inflight = false; return; }
   await sleep(450); typing.remove(); inflight = false; $('#hdrStatus').textContent = t('app.status');
+  // The server speaks of the demo person; on this phone Yumma uses the name the owner signed on with.
+  const who = ownerName(), named = x => (typeof x === 'string' && who !== 'Salma') ? x.replace(/\bSalma\b/g, who) : x;
+  if (p.assessment) p.assessment.response = named(p.assessment.response);
+  if (p.conversation) p.conversation.explanation = named(p.conversation.explanation);
   Hood.show(p);
+  const unclear = p.assessment?.request?.needsClarification || /may not have enough detail/.test(p.assessment?.response || '');
+  if (unclear && !p.isFollowUp && (p.assessment?.risk?.level || 'LOW') === 'LOW') { await reply('chat.unclear', ['act.paste', 'act.more', 'act.home']); return; }
   const a = p.assessment; const posture = a.protectionPlan?.posture || 'INFORMATIONAL';
   const pressured = !p.isFollowUp && (posture === 'PAUSE_AND_PROTECT' || posture === 'VERIFY');
   if (!p.isFollowUp) countCheck();
-  if (pressured) { await intervene(p, gen); if (gen !== askGen) return; renderCards(p); emit('yumma:cards', { posture, level: a.risk.level, family: Boolean(a.familyCheck?.questions?.length) }); setSuggestions(['sug.why', 'sug.do', 'sug.safe']); }
-  else { const text = p.conversation?.explanation || a.response; const row = addYumma(text); setSuggestions(p.isFollowUp ? ['sug.do'] : []); await speakInChat(text, row); }
+  if (pressured) { await intervene(p, gen); if (gen !== askGen) return; renderCards(p); emit('yumma:cards', { posture, level: a.risk.level, family: Boolean(a.familyCheck?.questions?.length) }); setSuggestions(['sug.why', 'sug.do', 'sug.safe', 'act.home']); }
+  else { const text = p.conversation?.explanation || a.response; const row = addYumma(text); setSuggestions(p.isFollowUp ? ['sug.do', 'act.another', 'act.home'] : ['act.more', 'act.another', 'act.home']); await speakInChat(text, row); }
 }
 
 // ---------------------------------------------------------------- the intervention: Yumma appears, speaks, plays the promise back
