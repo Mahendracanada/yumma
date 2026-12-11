@@ -632,3 +632,57 @@ body.touring .stage{grid-template-columns:minmax(320px,430px) 400px}
 .pr-exit{position:static;margin:8px 0 0;padding:0;background:none}
 .pr-foot{margin-top:8px}
 .pr-item .pr-more>summary{min-height:24px;display:flex;align-items:center}
+/* ---------- v2.10.0: the whole phone fits the window, every screen has a way back ---------- */
+@media (min-width:900px){ .phone{height:calc(100vh - 92px);max-height:820px;min-height:560px} }
+.hdr-back{flex:none;width:36px;height:40px;display:grid;place-items:center;border-radius:12px;border:1px solid var(--line-2);background:#0b2620;color:#f2e6c8;font-size:28px;line-height:1;padding:0 0 4px}
+.hdr-back[hidden]{display:none}
+.ob-back{position:sticky;top:0;z-index:3;align-self:flex-start;display:inline-flex;align-items:center;gap:4px;margin:-6px 0 4px -6px;padding:6px 10px;min-height:36px;border:0;border-radius:10px;background:transparent;color:#f2e6c8;font-size:14px;font-weight:700}
+.ob-back span[aria-hidden]{font-size:24px;line-height:1;margin-top:-3px}
+.ob-back[hidden]{display:none}
+.onboard{display:flex;flex-direction:column}
+/* Home: Yumma's figure takes whatever room is left, so her face is never cut off and nothing needs scrolling. */
+#screen-home.active{display:flex;flex-direction:column;overflow:hidden;padding-bottom:10px}
+#screen-home .holo-stage{flex:1 1 auto;height:auto;min-height:120px}
+#screen-home .greet{flex:none;margin:-4px 0 8px;padding:8px 12px}
+#screen-home .greet p{font-size:14px;line-height:1.35}
+#screen-home .pill-btn{padding:6px 12px;font-size:13px}
+#screen-home .status-cards{flex:none;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}
+#screen-home .scard{gap:8px;padding:8px 9px;border-radius:14px;min-height:52px}
+#screen-home .scard .medal.sm{width:30px;height:30px}
+#screen-home .scard{position:relative}
+#screen-home .scard .sc-state{position:absolute;top:5px;right:6px;padding:1px 6px;font-size:9.5px;min-height:0}
+#screen-home .sc-body b{font-size:12.5px;line-height:1.25}
+#screen-home .sc-body small{font-size:11px}
+#screen-home > .primary.wide{flex:none;padding:11px 14px;font-size:15px}
+/* Welcome: channels shown open, in two columns, with Activate in view */
+.ob-pane[data-ob="welcome"]{gap:7px}
+.ob-pane[data-ob="welcome"] .ob-hero.sm{width:60px;height:60px;margin:0 auto}
+.ob-pane[data-ob="welcome"] h2{font-size:23px}
+.ob-pane[data-ob="welcome"] .ob-lede{font-size:13.5px;margin:0}
+#obChList{grid-template-columns:1fr 1fr;gap:0 4px;padding:4px 6px}
+#obChList .ob-opt{padding:6px;font-size:13px;min-height:32px}
+#obChList .ob-opt.all{grid-column:1/-1}
+.ob-pane[data-ob="welcome"] .ob-demo{font-size:11.5px;line-height:1.4;margin:0}
+.ob-pane[data-ob="welcome"] .ob-activate{margin-top:auto}
+.ob-select{padding:9px 12px;font-size:13px;text-align:left}
+#screen-home .status-cards{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+#screen-home .scard{min-width:0;overflow:hidden}
+#screen-home .sc-body{padding-right:30px}
+@media (max-height:820px){
+  .ob-pane[data-ob="welcome"] .ob-hero.sm{display:none}
+  .ob-pane[data-ob="welcome"] .ob-demo{display:none}
+}
+#screen-home .scard .medal.sm{width:26px;height:26px}
+#screen-home .sc-body b{font-size:12px}
+.onboard{padding-bottom:28px}
+.onboard > .ob-pane{flex:1 0 auto;min-height:0}
+.app-header{gap:8px}
+.hdr-back{width:30px}
+.hdr-text small{white-space:nowrap;overflow:hidden}
+.hdr-text small span{overflow:hidden;text-overflow:ellipsis}
+@media (max-height:820px){
+  #promiseStatus{display:none}
+  .pr-foot .note.small{font-size:10.5px;line-height:1.35;margin:4px 0 0}
+  .pr-foot{margin-top:6px}
+  #screen-promises .pr-headrow h2{font-size:17px}
+}

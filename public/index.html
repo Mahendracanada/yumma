@@ -7,7 +7,7 @@
 <meta name="description" content="Yumma, a pre-commitment AI agent that protects a family the way a mother does.">
 <title>Yumma · Life Intelligence</title>
 <link rel="icon" href="/yumma-portrait.jpg">
-<link rel="stylesheet" href="/style.css?v=2.10.0i">
+<link rel="stylesheet" href="/style.css?v=2.10.0j">
 </head>
 <body>
 <section class="story" id="story" aria-labelledby="storyTitle" hidden>
@@ -93,6 +93,7 @@
       <div class="statusbar"><span id="clock">9:41</span><span class="island" aria-hidden="true"></span><span class="sb-icons" data-icon="status"></span></div>
 
       <section class="onboard" id="onboard" aria-label="Set up Yumma" hidden>
+        <button class="ob-back" id="obBack" type="button" hidden><span aria-hidden="true">‹</span> <span data-i18n="nav.back">Back</span></button>
         <div class="ob-pane ob-splash" data-ob="sign">
           <div class="ob-brand">
             <span class="ob-ring" aria-hidden="true"><span>Y</span></span>
@@ -113,7 +114,6 @@
           <input id="obName" type="text" maxlength="40" dir="auto" value="Salma" autocomplete="given-name">
           <button class="ob-method" type="button" data-ob-method="uaepass"><span class="ob-mark">UAE<br>PASS</span><span><b data-i18n="ob.uaepass">Continue with UAE PASS</b><small data-i18n="ob.uaepassSub">Your digital identity. Yumma receives only your name.</small></span></button>
           <button class="ob-method" type="button" data-ob-method="biometric"><span class="ob-mark bio" data-icon="finger"></span><span><b data-i18n="ob.bio">Face ID or fingerprint</b><small data-i18n="ob.bioSub">Your phone’s own lock. It never leaves the phone.</small></span></button>
-          <button class="linkish" type="button" data-ob-go="sign" data-i18n="ob.back">Back</button>
         </div>
         <div class="ob-pane" data-ob="household" hidden>
           <p class="eyebrow" data-i18n="ob.newEyebrow">NEW USER</p>
@@ -141,8 +141,8 @@
           <h2 id="obWelcomeTitle">Welcome, Salma</h2>
           <p class="ob-lede" data-i18n="ob.welcomeLede">I am Yumma, your personal AI agent. I protect you from scams that arrive on any channel.</p>
           <p class="fld" id="obChLabel" data-i18n="ob.chLabel">Channels I watch for you</p>
-          <button class="ob-select" id="obChBtn" type="button" aria-expanded="false" aria-controls="obChList" aria-describedby="obChLabel"><span id="obChSummary">All channels</span><i aria-hidden="true">▾</i></button>
-          <div class="ob-list" id="obChList" hidden></div>
+          <button class="ob-select" id="obChBtn" type="button" aria-expanded="true" aria-controls="obChList" aria-describedby="obChLabel"><span id="obChSummary">All channels</span><i aria-hidden="true">▾</i></button>
+          <div class="ob-list" id="obChList"></div>
           <p class="ob-demo" data-i18n="ob.chNote">On Android, Yumma reads the notification text from these apps, never your bank app or passwords. On iPhone, share any message to Yumma.</p>
           <button class="primary wide ob-activate" id="obActivate" type="button" data-i18n="ob.activate">Activate Yumma</button>
         </div>
@@ -155,6 +155,7 @@
       </section>
 
       <div class="app-header">
+        <button class="hdr-back" id="appBack" type="button" aria-label="Back" data-i18n-aria="nav.back" hidden><span aria-hidden="true">‹</span></button>
         <button class="hdr-avatar" id="hdrAvatar" type="button" aria-label="Hear Yumma" data-i18n-aria="aria.hearYumma"><img src="/yumma-portrait.jpg" alt=""></button>
         <div class="hdr-text"><b>Yumma</b><small><i class="dot"></i><span id="hdrStatus" data-i18n="app.status">Protecting Salma</span></small></div>
         <button class="icon-btn" id="langBtn" type="button" lang="ar" aria-label="عربي" title="العربية · Arabic" data-i18n="lang.button" data-i18n-aria="aria.lang">عربي</button>
@@ -306,8 +307,8 @@
     <p class="note foot">Synthetic user and test messages only. Yumma never moves money, handles a code or contacts anyone on its own.</p>
   </aside>
 </main>
-<script src="/i18n.js?v=2.10.0i"></script>
-<script src="/standard-promises.js?v=2.10.0i"></script>
-<script src="/app.js?v=2.10.0i"></script>
+<script src="/i18n.js?v=2.10.0j"></script>
+<script src="/standard-promises.js?v=2.10.0j"></script>
+<script src="/app.js?v=2.10.0j"></script>
 </body>
 </html>

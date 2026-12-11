@@ -191,10 +191,13 @@ requestAnimationFrame(() => { homeHolo.classList.add('appear'); });
 // ---------------------------------------------------------------- navigation, clock, settings
 hydrateIcons();
 const screens = { home: $('#screen-home'), chat: $('#screen-chat'), promises: $('#screen-promises'), family: $('#screen-family') };
-let currentTab = 'home';
-function goTab(name) {
+let currentTab = 'home'; const tabHistory = [];
+function goTab(name, fromBack) {
   if (name === 'promises' && currentTab !== 'promises') snapStart();
+  if (!fromBack && name !== currentTab) { tabHistory.push(currentTab); if (tabHistory.length > 20) tabHistory.shift(); }
+  if (name === 'home') tabHistory.length = 0;
   currentTab = name;
+  const back = document.getElementById('appBack'); if (back) back.hidden = name === 'home';
   Object.entries(screens).forEach(([k, el]) => el.classList.toggle('active', k === name));
   $$('.tabbar button').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
   if (name === 'chat') { $('#chatBadge').hidden = true; scrollChat(); }
@@ -263,6 +266,7 @@ async function loadPromises() {
   renderMembers(); renderStandard(); await renderPromises();
   snapMember();
 }
+$('#appBack').addEventListener('click', () => { Speech.cancel(); goTab(tabHistory.pop() || 'home', true); });
 // Save & exit keeps what was chosen; Exit puts every promise back the way it was when the screen opened.
 let prSnap = null;
 function snapStart() { prSnap = {}; snapMember(); }
@@ -270,9 +274,9 @@ function snapMember() { if (prSnap && !prSnap[MEMBER]) prSnap[MEMBER] = new Map(
 function toast(msg) { const el = $('#toast'); el.textContent = msg; el.hidden = false; clearTimeout(toast.timer); toast.timer = setTimeout(() => { el.hidden = true; }, 4200); }
 function memberLabel() { return members.find(m => m.id === MEMBER)?.name || ownerName(); }
 $('#prSave').addEventListener('click', async () => {
-  prSnap = null; await loadPromises();
-  const n = promises.filter(isOn).length;
-  goTab('home'); toast(n ? t('pr.savedExit', { n, who: memberLabel() }) : t('pr.savedNone', { who: memberLabel() }));
+  prSnap = null; const who = memberLabel();
+  goTab('home'); toast(t('pr.savedExit', { n: promises.filter(isOn).length, who }));
+  try { await loadPromises(); const n = promises.filter(isOn).length; toast(n ? t('pr.savedExit', { n, who }) : t('pr.savedNone', { who })); } catch {}
 });
 $('#prExit').addEventListener('click', async () => {
   const snap = prSnap || {}; prSnap = null; const keep = MEMBER; let changed = false;
@@ -586,9 +590,9 @@ async function ask(message, { forwarded = false, from = '' } = {}) {
   const unclear = p.assessment?.request?.needsClarification || /may not have enough detail/.test(p.assessment?.response || '');
   const fromModel = p.conversation?.source === 'bounded_model_suggestion';
   const lowRisk = (p.assessment?.risk?.level || 'LOW') === 'LOW';
-  if (!fromModel && unclear && !p.isFollowUp && lowRisk) { await reply('chat.unclear', ['act.paste', 'act.more', 'act.home']); return; }
   // Without a language model, Yumma still keeps the conversation going: she asks what the sender wanted.
   if (!fromModel && !p.isFollowUp && lowRisk && !forwarded && message.length < 160 && REPORTS_SENDER.test(message)) { await reply('chat.probe', ['probe.code', 'probe.money', 'probe.link', 'probe.nothing']); return; }
+  if (!fromModel && unclear && !p.isFollowUp && lowRisk) { await reply('chat.unclear', ['act.paste', 'act.more', 'act.home']); return; }
   if (!fromModel && !p.isFollowUp && lowRisk && !forwarded && message.length < 200 && !IS_QUESTION.test(message)) { await reply('chat.lowRisk', ['act.more', 'act.another', 'act.home']); return; }
   const a = p.assessment; const posture = a.protectionPlan?.posture || 'INFORMATIONAL';
   const pressured = !p.isFollowUp && (posture === 'PAUSE_AND_PROTECT' || posture === 'VERIFY');
@@ -937,10 +941,19 @@ const Onboard = (() => {
     if (!ch.length) return t('ob.chNone');
     return ch.map(c => t('ch.' + c)).join(', ');
   }
+  const BACK = { verify: 'sign', household: 'verify', welcome: () => (mode === 'new' ? 'household' : 'verify') };
   function show(pane) {
     el.querySelectorAll('.ob-pane').forEach(p => { p.hidden = p.dataset.ob !== pane; });
-    el.dataset.pane = pane;
+    el.dataset.pane = pane; el.scrollTop = 0;
+    $('#obBack').hidden = !BACK[pane];
   }
+  $('#obBack').addEventListener('click', () => {
+    if (fromHome && el.dataset.pane === 'welcome') { fromHome = false; close(); return; }
+    const to = BACK[el.dataset.pane]; if (!to) return;
+    const dest = typeof to === 'function' ? to() : to;
+    if (dest === 'household') { $('#obHhChoice').hidden = false; $('#obHhAdd').hidden = household.length === 0; if (household.length) $('#obHhChoice').hidden = true; }
+    show(dest);
+  });
   function paintList() {
     $('#obChList').innerHTML = `<label class="ob-opt all"><input type="checkbox" data-ch="__all" ${picked.size === CHANNELS.length ? 'checked' : ''}><b>${escapeHtml(t('ob.selectAll'))}</b></label>`
       + CHANNELS.map(c => `<label class="ob-opt"><input type="checkbox" data-ch="${c}" ${picked.has(c) ? 'checked' : ''}><span>${escapeHtml(t('ch.' + c))}</span></label>`).join('');
@@ -948,7 +961,7 @@ const Onboard = (() => {
     $('#obActivate').disabled = picked.size === 0;
   }
   function open(fresh) {
-    hideNotif();
+    hideNotif(); fromHome = false;
     const st = read();
     picked = new Set(st?.channels?.length ? st.channels : CHANNELS);
     if (fresh) { write(null); picked = new Set(CHANNELS); }
@@ -975,7 +988,7 @@ const Onboard = (() => {
     $('#obWelcomeTitle').textContent = t(mode === 'new' ? 'ob.welcome' : 'ob.welcomeBackName', { name: name() });
     paintList();
     if (mode === 'new') { household = []; paintHousehold(); $('#obHhChoice').hidden = false; $('#obHhAdd').hidden = true; show('household'); }
-    else show('welcome');
+    else { expandChannels(); show('welcome'); }
   }
   let household = [];
   function paintHousehold() {
@@ -988,12 +1001,12 @@ const Onboard = (() => {
     if (![name(), ...household].some(x => x.toLowerCase() === n.toLowerCase())) household.push(n);
     $('#obHhName').value = ''; paintHousehold(); $('#obHhName').focus();
   }
-  $('#obJustMe').addEventListener('click', () => { household = []; show('welcome'); });
+  $('#obJustMe').addEventListener('click', () => { household = []; expandChannels(); show('welcome'); });
   $('#obHhYes').addEventListener('click', () => { $('#obHhChoice').hidden = true; $('#obHhAdd').hidden = false; paintHousehold(); $('#obHhName').focus(); });
   $('#obHhAddBtn').addEventListener('click', addHousehold);
   $('#obHhName').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addHousehold(); } });
   $('#obHhChips').addEventListener('click', e => { const b = e.target.closest('[data-hh]'); if (!b) return; household.splice(Number(b.dataset.hh), 1); paintHousehold(); });
-  $('#obHhNext').addEventListener('click', () => { if ($('#obHhName').value.trim()) addHousehold(); show('welcome'); });
+  $('#obHhNext').addEventListener('click', () => { if ($('#obHhName').value.trim()) addHousehold(); expandChannels(); show('welcome'); });
   async function activate() {
     const prev = read();
     const st = { name: name(), method, channels: CHANNELS.filter(c => picked.has(c)), activatedAt: new Date().toISOString(), newUser: mode === 'new',
@@ -1021,6 +1034,7 @@ const Onboard = (() => {
     const m = e.target.closest('[data-ob-method]')?.dataset.obMethod; if (m) return verify(m);
   });
   $('#obChBtn').addEventListener('click', () => { const o = $('#obChList').hidden; $('#obChList').hidden = !o; $('#obChBtn').setAttribute('aria-expanded', String(o)); });
+  const expandChannels = () => { $('#obChList').hidden = false; $('#obChBtn').setAttribute('aria-expanded', 'true'); };
   $('#obChList').addEventListener('change', e => {
     const c = e.target.dataset.ch; if (!c) return;
     if (c === '__all') picked = new Set(e.target.checked ? CHANNELS : []);
@@ -1039,7 +1053,8 @@ const Onboard = (() => {
     show('welcome'); await new Promise(r => setTimeout(r, 900));
     await activate();
   }
-  function openChannels() { const st = read(); if (!st) return open(false); picked = new Set(st.channels); $('#obName').value = st.name; el.hidden = false; document.body.classList.add('onboarding'); mode = 'returning'; method = st.method; $('#obWelcomeTitle').textContent = t('ob.welcomeBackName', { name: st.name }); paintList(); show('welcome'); }
+  let fromHome = false;
+  function openChannels() { const st = read(); if (!st) return open(false); fromHome = true; expandChannels(); picked = new Set(st.channels); $('#obName').value = st.name; el.hidden = false; document.body.classList.add('onboarding'); mode = 'returning'; method = st.method; $('#obWelcomeTitle').textContent = t('ob.welcomeBackName', { name: st.name }); paintList(); show('welcome'); }
   return { state: read, summary, open, close, auto, openChannels, refresh() { if (!el.hidden) paintList(); } };
 })();
 // Every new visit opens on the Yumma landing screen, the way a banking app asks you to sign in each time it opens.
