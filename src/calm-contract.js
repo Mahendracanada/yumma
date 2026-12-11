@@ -130,6 +130,15 @@ class CalmContractStore {
     const list = db.members[profileId] || [];
     return list.length ? list : [{ id: DEFAULT_MEMBER, name: 'Salma' }];
   }
+  renameMember(profileId, id, name) {
+    const clean = String(name || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 40);
+    if (!clean) { const e = new Error('Please give the family member a name.'); e.statusCode = 400; throw e; }
+    const db = this.read();
+    const list = db.members[profileId] && db.members[profileId].length ? db.members[profileId] : [{ id: DEFAULT_MEMBER, name: 'Salma' }];
+    const m = list.find(x => x.id === id);
+    if (!m) { const e = new Error('Family member not found.'); e.statusCode = 404; throw e; }
+    m.name = clean; db.members[profileId] = list; this.write(db); return m;
+  }
   addMember(profileId, name) {
     const clean = String(name || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 40);
     if (clean.length < 1) { const e = new Error('Please give the family member a name.'); e.statusCode = 400; throw e; }

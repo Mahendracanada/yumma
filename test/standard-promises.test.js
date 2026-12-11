@@ -136,6 +136,8 @@ test('family members are kept per family, and older promises belong to the first
   assert.equal(store.addMember('fam', 'omar').id, omar.id, 'the same name is not added twice');
   assert.deepEqual(store.members('fam').map(m => m.name), ['Salma', 'Omar']);
   assert.deepEqual(store.members('other').map(m => m.name), ['Salma']);
+  store.renameMember('fam', 'salma', 'Mahendra');
+  assert.deepEqual(store.members('fam').map(m => m.name), ['Mahendra', 'Omar'], 'the owner signs on under their own name');
   const db = store.read(); db.profiles.old = [{ id: 'csc-old', commitment: 'I will never share an OTP.', triggers: ['otp'], status: 'active' }]; store.write(db);
   assert.equal(store.match('old', 'send me the OTP', { member: 'salma', device: 'phone-1' }).length, 1);
 });

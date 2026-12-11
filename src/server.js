@@ -100,7 +100,6 @@ function seedJudgeProfile(profileId) {
   if (!calmContractStore.list(profileId).length) {
     calmContractStore.create(profileId, { commitment: 'I will never share an OTP or transfer money under pressure.', triggers: ['otp', 'transfer', 'pressure', 'send money', 'aed'], selfAttestedCalm: true, standardId: 'otp-pressure' }, consent);
   }
-  if (calmContractStore.members(profileId).length < 2) calmContractStore.addMember(profileId, 'Omar');
   if (!familyCheckStore.list(profileId).length) {
     familyCheckStore.create(profileId, { question: 'What did we call Grandma’s old green car?', answer: 'Turtle' }, consent);
   }
@@ -411,6 +410,7 @@ const server = http.createServer((req, res) => {
     if (req.method === 'GET' && parts.length === 3) {
       return send(res,200,{contracts:calmContractStore.list(profileId,{...scope,includePaused:true}),members:calmContractStore.members(profileId),member:scope.member});
     }
+    if (req.method === 'PATCH' && parts.length === 5 && parts[3] === 'members') { readJSON(1000, b => send(res,200,{member:calmContractStore.renameMember(profileId,parts[4],b.name),members:calmContractStore.members(profileId)})); return; }
     if (req.method === 'POST' && parts.length === 4 && parts[3] === 'members') { readJSON(1000, b => send(res,201,{member:calmContractStore.addMember(profileId,b.name),members:calmContractStore.members(profileId)})); return; }
     if (req.method === 'POST' && parts.length === 3) {
       readJSON(10000, b => {

@@ -13,7 +13,10 @@ const PROFILE = 'salma-demo';
 // The phone screens speak English or Arabic. The choice is kept on this device; the judges' panel stays in English.
 const I18N = window.YummaI18n;
 let LANG = 'en'; try { LANG = localStorage.getItem('yumma-lang') === 'ar' ? 'ar' : 'en'; } catch {}
-let t = I18N.make(LANG);
+/** The phone's owner, as they signed on (the demo person is Salma until someone signs on with another name). */
+function ownerName() { try { return (JSON.parse(localStorage.getItem('yumma-setup') || 'null') || {}).name || 'Salma'; } catch { return 'Salma'; } }
+const withName = tr => (k, p) => tr(k, { name: ownerName(), ...(p || {}) });
+let t = withName(I18N.make(LANG));
 const tFor = text => I18N.make(isArabic(text) ? 'ar' : 'en'); // Yumma's spoken lines follow the language of her reply
 const levelName = lv => (I18N.LEVEL[LANG] || I18N.LEVEL.en)[lv] || lv;
 const postureName = p => (I18N.POSTURE[LANG] || I18N.POSTURE.en)[p] || String(p).replaceAll('_', ' ');
@@ -244,7 +247,7 @@ let promiseLine = '';       // the first promise that is on, for the home screen
 let triggersEdited = false; // stop suggesting reminder words once the person edits them
 const CONSENT = { granted: true, purpose: 'Remind me of my own promise when a message pressures me' };
 const isOn = p => p.status !== 'paused';
-const memberName = () => (members.find(m => m.id === MEMBER) || { name: 'Salma' }).name;
+const memberName = () => (members.find(m => m.id === MEMBER) || { name: ownerName() }).name;
 async function loadPromises() {
   try {
     const d = await (await fetch(`/api/calm-contract/${PROFILE}`, { headers: whoHeaders() })).json();
@@ -814,7 +817,7 @@ function paintStatic() {
   $('#langBtn').title = LANG === 'ar' ? 'English · الإنجليزية' : 'العربية · Arabic';
 }
 $('#langBtn').addEventListener('click', async () => {
-  LANG = LANG === 'ar' ? 'en' : 'ar'; t = I18N.make(LANG);
+  LANG = LANG === 'ar' ? 'en' : 'ar'; t = withName(I18N.make(LANG));
   try { localStorage.setItem('yumma-lang', LANG); } catch {}
   Speech.cancel();
   paintStatic(); paintGreeting(); paintVoiceToggle(); paintChecks(); paintDevice();
@@ -824,6 +827,12 @@ $('#langBtn').addEventListener('click', async () => {
   renderMembers(); renderStandard(); await renderPromises(); loadFamily();
 });
 
+/** After sign-on with a new name: the header, greeting, chat welcome and family profiles all follow it. */
+function nameChanged() {
+  paintStatic(); paintGreeting();
+  if (welcomeRow && welcomeRow.isConnected) welcomeRow.querySelector('.msg').textContent = t('chat.welcome', { greet: t(greetKey) });
+  loadPromises();
+}
 // ---------------------------------------------------------------- start-up
 paintStatic();
 const welcomeRow = addYumma(t('chat.welcome', { greet: t(greetKey) }));
@@ -886,11 +895,39 @@ const Onboard = (() => {
     $('#obScan').classList.add('done'); $('#obCheckTitle').textContent = t('ob.confirmed');
     await new Promise(r => setTimeout(r, 700));
     $('#obWelcomeTitle').textContent = t(mode === 'new' ? 'ob.welcome' : 'ob.welcomeBackName', { name: name() });
-    paintList(); show('welcome');
+    paintList();
+    if (mode === 'new') { household = []; paintHousehold(); $('#obHhChoice').hidden = false; $('#obHhAdd').hidden = true; show('household'); }
+    else show('welcome');
   }
+  let household = [];
+  function paintHousehold() {
+    $('#obHhChips').innerHTML = household.map((n, i) => `<button type="button" class="ob-chip" data-hh="${i}" aria-label="${escapeHtml(t('ob.hhRemove', { name: n }))}">${escapeHtml(n)} <i aria-hidden="true">✕</i></button>`).join('');
+    $('#obHhList').textContent = t('ob.hhList', { names: [name(), ...household].join(', ') });
+  }
+  function addHousehold() {
+    const n = $('#obHhName').value.replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 40);
+    if (!n) { $('#obHhName').focus(); return; }
+    if (![name(), ...household].some(x => x.toLowerCase() === n.toLowerCase())) household.push(n);
+    $('#obHhName').value = ''; paintHousehold(); $('#obHhName').focus();
+  }
+  $('#obJustMe').addEventListener('click', () => { household = []; show('welcome'); });
+  $('#obHhYes').addEventListener('click', () => { $('#obHhChoice').hidden = true; $('#obHhAdd').hidden = false; paintHousehold(); $('#obHhName').focus(); });
+  $('#obHhAddBtn').addEventListener('click', addHousehold);
+  $('#obHhName').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addHousehold(); } });
+  $('#obHhChips').addEventListener('click', e => { const b = e.target.closest('[data-hh]'); if (!b) return; household.splice(Number(b.dataset.hh), 1); paintHousehold(); });
+  $('#obHhNext').addEventListener('click', () => { if ($('#obHhName').value.trim()) addHousehold(); show('welcome'); });
   async function activate() {
-    const st = { name: name(), method, channels: CHANNELS.filter(c => picked.has(c)), activatedAt: new Date().toISOString(), newUser: mode === 'new' };
+    const prev = read();
+    const st = { name: name(), method, channels: CHANNELS.filter(c => picked.has(c)), activatedAt: new Date().toISOString(), newUser: mode === 'new',
+      household: mode === 'new' ? household.slice() : (prev?.household || []) };
     write(st);
+    // The owner keeps the first family profile under their own name; everyone they added gets their own promises.
+    try {
+      await sendJSON('PATCH', `/api/calm-contract/${PROFILE}/members/salma`, { name: st.name });
+      for (const n of st.household) await postJSON(`/api/calm-contract/${PROFILE}/members`, { name: n });
+    } catch {}
+    MEMBER = 'salma'; try { localStorage.setItem('yumma-member', MEMBER); } catch {}
+    nameChanged();
     const hello = t(st.newUser ? 'ob.hello' : 'ob.helloBack', { name: st.name });
     $('#obHello').textContent = hello;
     show('hello'); paintDevice();
@@ -918,7 +955,10 @@ const Onboard = (() => {
   async function auto() {
     open(true); await new Promise(r => setTimeout(r, 500));
     startVerify('new'); await new Promise(r => setTimeout(r, 700));
-    await verify('uaepass'); await new Promise(r => setTimeout(r, 900));
+    await verify('uaepass'); await new Promise(r => setTimeout(r, 700));
+    $('#obHhYes').click(); await new Promise(r => setTimeout(r, 500));
+    $('#obHhName').value = 'Ahmed'; addHousehold(); await new Promise(r => setTimeout(r, 700));
+    show('welcome'); await new Promise(r => setTimeout(r, 900));
     await activate();
   }
   function openChannels() { const st = read(); if (!st) return open(false); picked = new Set(st.channels); $('#obName').value = st.name; el.hidden = false; document.body.classList.add('onboarding'); mode = 'returning'; method = st.method; $('#obWelcomeTitle').textContent = t('ob.welcomeBackName', { name: st.name }); paintList(); show('welcome'); }
@@ -970,7 +1010,7 @@ const Tour = (() => {
 
   const STEPS = [
     { title: 'Salma switches Yumma on',
-      body: () => `<p>Salma downloads Yumma. On first open she signs on as a new user, with <b>UAE PASS</b> or her phone’s own <b>Face ID or fingerprint</b>.</p><p>Yumma greets her by name and shows the channels she will watch: WhatsApp, SMS, email, Telegram, Messenger, Instagram and anything Salma shares. All are on unless she switches one off. She taps <b>Activate</b>, and Yumma welcomes her the way a mother would.</p><p class="tour-small">On this judge link, UAE PASS and the biometric step are shown as a demonstration; no identity data is read.</p>`,
+      body: () => `<p>Salma downloads Yumma. On first open she signs on as a new user, with <b>UAE PASS</b> or her phone’s own <b>Face ID or fingerprint</b>.</p><p>Yumma asks whether anyone else uses the phone; Salma adds her husband Ahmed, so each of them keeps their own promises. Then Yumma greets her by name and shows the channels she will watch: WhatsApp, SMS, email, Telegram, Messenger, Instagram and anything Salma shares. All are on unless she switches one off. She taps <b>Activate</b>, and Yumma welcomes her the way a mother would.</p><p class="tour-small">On this judge link, UAE PASS and the biometric step are shown as a demonstration; no identity data is read.</p>`,
       look: 'Do it on the phone, or let the walk-through do it for you.', action: 'Set up Salma’s phone',
       run: async () => { await Onboard.auto(); } },
     { title: 'While calm, Salma makes a promise',

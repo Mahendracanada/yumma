@@ -3,8 +3,8 @@
  "date": "2026-12-11",
  "version": "2.10.0",
  "rules": "WCAG 2.0, 2.1 and 2.2 level A and AA rules (axe tags wcag2a, wcag2aa, wcag21a, wcag21aa, wcag22aa)",
- "screens": 62,
- "coverage": "First open (sign on, confirm with UAE PASS or biometric, welcome and channel choice, Yumma is on), Salma’s story (the landing page) and the six steps of the guided walk-through, then home, promises (all ten switched on with Select all, one of her own added, one switched off, voice controls and add-a-family-member open), family question, incoming message, Yumma stepping in (with the 30-second calm-pause countdown), chat with risk, promise and family cards, judges panel, larger text; the walk-through in English, the app screens in English and Arabic, at desktop (1280 px) and phone (390 px) sizes",
+ "screens": 66,
+ "coverage": "First open (sign on, confirm with UAE PASS or biometric, anyone else on this phone, welcome and channel choice, Yumma is on), Salma’s story (the landing page) and the six steps of the guided walk-through, then home, promises (all ten switched on with Select all, one of her own added, one switched off, voice controls and add-a-family-member open), family question, incoming message, Yumma stepping in (with the 30-second calm-pause countdown), chat with risk, promise and family cards, judges panel, larger text; the walk-through in English, the app screens in English and Arabic, at desktop (1280 px) and phone (390 px) sizes",
  "violations": 0,
  "rulesPassedPerScreen": [
   21,
@@ -12,7 +12,7 @@
  ],
  "contrast": {
   "method": "axe cannot decide contrast on gradient and image backgrounds, so each such text element was measured on the rendered screen: text colour against the most common background colour behind it, WCAG formula, 4.5:1 for normal text and 3:1 for large text; only the visible part of each element is measured, and elements hidden under another layer were skipped",
-  "measured": 1115,
+  "measured": 1231,
   "belowAA": 0,
   "lowestRatio": 4.98
  },
@@ -159,6 +159,13 @@
    "contrastBelowAA": 0
   },
   {
+   "screen": "EN set-up: anyone else on this phone",
+   "violations": 0,
+   "rulesPassed": 29,
+   "contrastMeasured": 33,
+   "contrastBelowAA": 0
+  },
+  {
    "screen": "EN set-up: welcome and channels",
    "violations": 0,
    "rulesPassed": 29,
@@ -190,35 +197,35 @@
    "screen": "EN family question",
    "violations": 0,
    "rulesPassed": 30,
-   "contrastMeasured": 34,
+   "contrastMeasured": 31,
    "contrastBelowAA": 0
   },
   {
    "screen": "EN incoming message",
    "violations": 0,
    "rulesPassed": 29,
-   "contrastMeasured": 33,
+   "contrastMeasured": 30,
    "contrastBelowAA": 0
   },
   {
    "screen": "EN Yumma steps in (overlay)",
    "violations": 0,
    "rulesPassed": 29,
-   "contrastMeasured": 32,
+   "contrastMeasured": 28,
    "contrastBelowAA": 0
   },
   {
    "screen": "EN chat with risk, promise, family cards",
    "violations": 0,
    "rulesPassed": 30,
-   "contrastMeasured": 37,
+   "contrastMeasured": 33,
    "contrastBelowAA": 0
   },
   {
    "screen": "EN larger text",
    "violations": 0,
    "rulesPassed": 30,
-   "contrastMeasured": 37,
+   "contrastMeasured": 33,
    "contrastBelowAA": 0
   },
   {
@@ -233,6 +240,13 @@
    "violations": 0,
    "rulesPassed": 30,
    "contrastMeasured": 6,
+   "contrastBelowAA": 0
+  },
+  {
+   "screen": "EN phone set-up: anyone else on this phone",
+   "violations": 0,
+   "rulesPassed": 29,
+   "contrastMeasured": 8,
    "contrastBelowAA": 0
   },
   {
@@ -281,7 +295,7 @@
    "screen": "EN phone Yumma steps in (overlay)",
    "violations": 0,
    "rulesPassed": 29,
-   "contrastMeasured": 8,
+   "contrastMeasured": 7,
    "contrastBelowAA": 0
   },
   {
@@ -320,6 +334,13 @@
    "contrastBelowAA": 0
   },
   {
+   "screen": "AR set-up: anyone else on this phone",
+   "violations": 0,
+   "rulesPassed": 29,
+   "contrastMeasured": 29,
+   "contrastBelowAA": 0
+  },
+  {
    "screen": "AR set-up: welcome and channels",
    "violations": 0,
    "rulesPassed": 29,
@@ -337,49 +358,49 @@
    "screen": "AR home",
    "violations": 0,
    "rulesPassed": 29,
-   "contrastMeasured": 29,
+   "contrastMeasured": 30,
    "contrastBelowAA": 0
   },
   {
    "screen": "AR promises (all on, own added, one off)",
    "violations": 0,
    "rulesPassed": 33,
-   "contrastMeasured": 31,
+   "contrastMeasured": 36,
    "contrastBelowAA": 0
   },
   {
    "screen": "AR family question",
    "violations": 0,
    "rulesPassed": 30,
-   "contrastMeasured": 27,
+   "contrastMeasured": 30,
    "contrastBelowAA": 0
   },
   {
    "screen": "AR incoming message",
    "violations": 0,
    "rulesPassed": 29,
-   "contrastMeasured": 30,
+   "contrastMeasured": 33,
    "contrastBelowAA": 0
   },
   {
    "screen": "AR Yumma steps in (overlay)",
    "violations": 0,
    "rulesPassed": 29,
-   "contrastMeasured": 29,
+   "contrastMeasured": 30,
    "contrastBelowAA": 0
   },
   {
    "screen": "AR chat with risk, promise, family cards",
    "violations": 0,
    "rulesPassed": 30,
-   "contrastMeasured": 29,
+   "contrastMeasured": 37,
    "contrastBelowAA": 0
   },
   {
    "screen": "AR larger text",
    "violations": 0,
    "rulesPassed": 30,
-   "contrastMeasured": 29,
+   "contrastMeasured": 37,
    "contrastBelowAA": 0
   },
   {
@@ -393,6 +414,13 @@
    "screen": "AR phone set-up: confirm it is you",
    "violations": 0,
    "rulesPassed": 30,
+   "contrastMeasured": 3,
+   "contrastBelowAA": 0
+  },
+  {
+   "screen": "AR phone set-up: anyone else on this phone",
+   "violations": 0,
+   "rulesPassed": 29,
    "contrastMeasured": 3,
    "contrastBelowAA": 0
   },
@@ -414,28 +442,28 @@
    "screen": "AR phone home",
    "violations": 0,
    "rulesPassed": 29,
-   "contrastMeasured": 3,
+   "contrastMeasured": 5,
    "contrastBelowAA": 0
   },
   {
    "screen": "AR phone promises (all on, own added, one off)",
    "violations": 0,
    "rulesPassed": 33,
-   "contrastMeasured": 6,
+   "contrastMeasured": 11,
    "contrastBelowAA": 0
   },
   {
    "screen": "AR phone family question",
    "violations": 0,
    "rulesPassed": 30,
-   "contrastMeasured": 2,
+   "contrastMeasured": 5,
    "contrastBelowAA": 0
   },
   {
    "screen": "AR phone incoming message",
    "violations": 0,
    "rulesPassed": 29,
-   "contrastMeasured": 4,
+   "contrastMeasured": 7,
    "contrastBelowAA": 0
   },
   {
@@ -449,21 +477,21 @@
    "screen": "AR phone chat with risk, promise, family cards",
    "violations": 0,
    "rulesPassed": 30,
-   "contrastMeasured": 6,
+   "contrastMeasured": 15,
    "contrastBelowAA": 0
   },
   {
    "screen": "AR phone judges panel open",
    "violations": 0,
    "rulesPassed": 30,
-   "contrastMeasured": 4,
+   "contrastMeasured": 6,
    "contrastBelowAA": 0
   },
   {
    "screen": "AR phone larger text",
    "violations": 0,
    "rulesPassed": 30,
-   "contrastMeasured": 6,
+   "contrastMeasured": 15,
    "contrastBelowAA": 0
   }
  ],

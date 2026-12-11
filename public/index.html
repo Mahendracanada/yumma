@@ -7,7 +7,7 @@
 <meta name="description" content="Yumma, a pre-commitment AI agent that protects a family the way a mother does.">
 <title>Yumma · Life Intelligence</title>
 <link rel="icon" href="/yumma-portrait.jpg">
-<link rel="stylesheet" href="/style.css?v=2.10.0d">
+<link rel="stylesheet" href="/style.css?v=2.10.0e">
 </head>
 <body>
 <section class="story" id="story" aria-labelledby="storyTitle" hidden>
@@ -92,6 +92,21 @@
           <button class="ob-method" type="button" data-ob-method="uaepass"><span class="ob-mark">UAE<br>PASS</span><span><b data-i18n="ob.uaepass">Continue with UAE PASS</b><small data-i18n="ob.uaepassSub">Your digital identity. Yumma receives only your name.</small></span></button>
           <button class="ob-method" type="button" data-ob-method="biometric"><span class="ob-mark bio" data-icon="finger"></span><span><b data-i18n="ob.bio">Face ID or fingerprint</b><small data-i18n="ob.bioSub">Your phone’s own lock. It never leaves the phone.</small></span></button>
           <button class="linkish" type="button" data-ob-go="sign" data-i18n="ob.back">Back</button>
+        </div>
+        <div class="ob-pane" data-ob="household" hidden>
+          <p class="eyebrow" data-i18n="ob.newEyebrow">NEW USER</p>
+          <h2 data-i18n="ob.hhTitle">Does anyone else use this phone?</h2>
+          <p class="ob-lede" data-i18n="ob.hhLede">Each person keeps their own promises, so Yumma knows whose promise to bring back.</p>
+          <div class="ob-hh-choice" id="obHhChoice">
+            <button class="ob-big ob-outline wide" type="button" id="obJustMe"><b data-i18n="ob.hhJustMe">Just me</b></button>
+            <button class="primary ob-big wide" type="button" id="obHhYes"><b data-i18n="ob.hhYes">Yes, add family members</b></button>
+          </div>
+          <div class="ob-hh-add" id="obHhAdd" hidden>
+            <p class="ob-hh-list" id="obHhList"></p>
+            <div class="pr-addrow"><input id="obHhName" type="text" maxlength="40" dir="auto" placeholder="Family member’s name" data-i18n-ph="ob.hhName" aria-label="Family member’s name" data-i18n-aria="ob.hhName"><button class="pill-btn" type="button" id="obHhAddBtn" data-i18n="ob.hhAdd">Add</button></div>
+            <div class="ob-chips" id="obHhChips"></div>
+            <button class="primary wide ob-activate" type="button" id="obHhNext" data-i18n="ob.hhNext">Continue</button>
+          </div>
         </div>
         <div class="ob-pane ob-center" data-ob="checking" hidden>
           <div class="ob-scan" id="obScan"><span data-icon="finger"></span></div>
@@ -264,8 +279,8 @@
     <p class="note foot">Synthetic user and test messages only. Yumma never moves money, handles a code or contacts anyone on its own.</p>
   </aside>
 </main>
-<script src="/i18n.js?v=2.10.0d"></script>
-<script src="/standard-promises.js?v=2.10.0d"></script>
-<script src="/app.js?v=2.10.0d"></script>
+<script src="/i18n.js?v=2.10.0e"></script>
+<script src="/standard-promises.js?v=2.10.0e"></script>
+<script src="/app.js?v=2.10.0e"></script>
 </body>
 </html>

@@ -580,3 +580,9 @@ body.touring .stage{grid-template-columns:minmax(320px,430px) 400px}
 .ob-word{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:#e9cd86!important;text-shadow:0 2px 24px #d6b26340}
 .ob-big small{opacity:1}
 .primary.ob-big small{color:#3b2c0c}
+.ob-hh-choice{display:grid;gap:10px;margin-top:auto}
+.ob-hh-add{display:flex;flex-direction:column;gap:10px;flex:1}
+.ob-hh-list{margin:0;font-size:13px;color:#cfe3da}
+.ob-chips{display:flex;flex-wrap:wrap;gap:8px}
+.ob-chip{border:1px solid var(--gold-1);background:#0c2b24;color:#f2e6c8;border-radius:18px;padding:7px 12px;font-weight:700;font-size:13px;min-height:36px}
+.ob-chip i{font-style:normal;opacity:.8;margin-inline-start:4px}
