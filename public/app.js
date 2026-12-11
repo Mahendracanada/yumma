@@ -751,7 +751,7 @@ async function loadPresets() {
   let scenarios = [];
   try { scenarios = (await (await fetch('/api/demo/scenarios')).json()).scenarios || []; } catch {}
   const list = [...scenarios.map(s => ({ id: s.id, title: s.title })), { id: 'approve-in-app', title: PRESET_TEXT['approve-in-app'].title }, { id: 'arabic-code', title: PRESET_TEXT['arabic-code'].title }];
-  $('#presets').innerHTML = list.filter(s => PRESET_TEXT[s.id]).map(s => { const t = PRESET_TEXT[s.id]; return `<button type="button" class="preset" data-preset="${escapeHtml(s.id)}"><b>${escapeHtml(s.title)}</b><small dir="auto">${escapeHtml(t.text.slice(0, 70))}…</small><em>${t.ask ? 'Salma asks Yumma' : 'Arrives on her phone'}</em></button>`; }).join('');
+  $('#presets').innerHTML = list.filter(s => PRESET_TEXT[s.id]).map(s => { const t = PRESET_TEXT[s.id]; return `<button type="button" class="preset" data-preset="${escapeHtml(s.id)}"><b>${escapeHtml(s.title)}</b><small dir="auto">${escapeHtml(t.text.slice(0, 70))}…</small><em>${t.ask ? escapeHtml(ownerName()) + ' asks Yumma' : 'Arrives on the phone'}</em></button>`; }).join('');
 }
 function closeHoodOnMobile() { if (matchMedia('(max-width: 899px)').matches) $('#hood').classList.remove('open'); }
 $('#presets').addEventListener('click', e => {
@@ -964,14 +964,17 @@ const Onboard = (() => {
   function openChannels() { const st = read(); if (!st) return open(false); picked = new Set(st.channels); $('#obName').value = st.name; el.hidden = false; document.body.classList.add('onboarding'); mode = 'returning'; method = st.method; $('#obWelcomeTitle').textContent = t('ob.welcomeBackName', { name: st.name }); paintList(); show('welcome'); }
   return { state: read, summary, open, close, auto, openChannels, refresh() { if (!el.hidden) paintList(); } };
 })();
-if (!Onboard.state()) Onboard.open(false);
+// Every new visit opens on the Yumma landing screen, the way a banking app asks you to sign in each time it opens.
+let unlocked = false; try { unlocked = sessionStorage.getItem('yumma-unlocked') === '1'; } catch {}
+if (!Onboard.state() || (!NATIVE && !unlocked)) Onboard.open(false);
+window.addEventListener('yumma:activated', () => { try { sessionStorage.setItem('yumma-unlocked', '1'); } catch {} });
 paintDevice();
 
 // A first message arrives on Salma's phone a few seconds after the app opens, once per session.
 const autoDemo = (() => {
   let timer = null; let seen = false; try { seen = sessionStorage.getItem('yumma-first-message') === '1'; } catch {}
   const fire = () => { if (seen || NATIVE || document.body.classList.contains('touring') || document.body.classList.contains('story-on')) return; timer = setTimeout(() => { if (document.body.classList.contains('onboarding') || document.body.classList.contains('touring')) return; seen = true; try { sessionStorage.setItem('yumma-first-message', '1'); } catch {} const f = PRESET_TEXT[LANG === 'ar' ? 'family-new-number-ar' : 'family-new-number']; notify(f.text, f.from); }, 3500); };
-  if (Onboard.state()) fire(); else window.addEventListener('yumma:home', fire, { once: true });
+  if (Onboard.state() && unlocked) fire(); else window.addEventListener('yumma:home', fire, { once: true });
   return { cancel() { clearTimeout(timer); seen = true; try { sessionStorage.setItem('yumma-first-message', '1'); } catch {} } };
 })();
 
@@ -1104,6 +1107,8 @@ const Tour = (() => {
     story.hidden = false; document.body.classList.add('story-on'); hydrateIcons(story);
     setTimeout(() => $('#tourStart').focus(), 50);
   }
+  function showStory() { story.hidden = false; document.body.classList.add('story-on'); hydrateIcons(story); setTimeout(() => $('#tourStart').focus(), 50); }
+  $('#obHow')?.addEventListener('click', showStory);
   hydrateIcons(card);
-  return { start, exit };
+  return { start, exit, showStory };
 })();

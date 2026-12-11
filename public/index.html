@@ -7,7 +7,7 @@
 <meta name="description" content="Yumma, a pre-commitment AI agent that protects a family the way a mother does.">
 <title>Yumma · Life Intelligence</title>
 <link rel="icon" href="/yumma-portrait.jpg">
-<link rel="stylesheet" href="/style.css?v=2.10.0e">
+<link rel="stylesheet" href="/style.css?v=2.10.0f">
 </head>
 <body>
 <section class="story" id="story" aria-labelledby="storyTitle" hidden>
@@ -47,7 +47,7 @@
     <h1>She remembers your promise. <em>You stay in control.</em></h1>
     <p class="lede">Yumma protects a family the way a mother does. She notices pressure, plays back the promise you made while calm, in your own voice, and asks the question a cloned voice cannot answer.</p>
     <ol class="howto">
-      <li><span>1</span><div><b>Switch Yumma on</b> on Salma’s phone: sign on, pick channels, Activate.</div></li>
+      <li><span>1</span><div><b>Switch Yumma on:</b> sign on as a new user with your own name, add anyone who shares the phone, pick channels, Activate.</div></li>
       <li><span>2</span><div><b>A message arrives.</b> Tap “Check with Yumma”; she appears and speaks.</div></li>
       <li><span>3</span><div><b>Answer the family question</b> the way the caller would.</div></li>
     </ol>
@@ -82,6 +82,7 @@
           <div class="ob-choices">
             <button class="primary wide ob-big" type="button" data-ob-go="new"><b data-i18n="ob.new">I’m new to Yumma</b><small data-i18n="ob.newSub">Set up in under a minute</small></button>
             <button class="ob-big ob-outline wide" type="button" data-ob-go="returning"><b data-i18n="ob.returning">I already use Yumma</b><small data-i18n="ob.returningSub">Sign in on this phone</small></button>
+            <button class="linkish ob-how" type="button" id="obHow" data-i18n="ob.how">How Yumma works</button>
           </div>
         </div>
         <div class="ob-pane" data-ob="verify" hidden>
@@ -247,10 +248,10 @@
   <aside class="hood" id="hood" aria-label="Under the hood, for judges">
     <div class="hood-head"><div><p class="eyebrow">FOR JUDGES</p><h2>Under the hood</h2></div><button class="icon-btn close" id="hoodClose" type="button" aria-label="Close">✕</button></div>
     <div class="hood-sec">
-      <h3><span data-icon="message"></span>Send a test message to Salma’s phone</h3>
+      <h3><span data-icon="message"></span>Send a test message to the phone</h3>
       <div class="presets" id="presets"></div>
       <textarea id="customMsg" rows="3" maxlength="2000" dir="auto" placeholder="Or write any message, in English or Arabic…"></textarea>
-      <button id="sendCustom" class="primary" type="button">Send to Salma’s phone</button>
+      <button id="sendCustom" class="primary" type="button">Send to the phone</button>
     </div>
     <div class="hood-sec">
       <h3><span data-icon="steps"></span>What Yumma just did <small id="traceMeta"></small></h3>
@@ -279,8 +280,8 @@
     <p class="note foot">Synthetic user and test messages only. Yumma never moves money, handles a code or contacts anyone on its own.</p>
   </aside>
 </main>
-<script src="/i18n.js?v=2.10.0e"></script>
-<script src="/standard-promises.js?v=2.10.0e"></script>
-<script src="/app.js?v=2.10.0e"></script>
+<script src="/i18n.js?v=2.10.0f"></script>
+<script src="/standard-promises.js?v=2.10.0f"></script>
+<script src="/app.js?v=2.10.0f"></script>
 </body>
 </html>

@@ -586,3 +586,5 @@ body.touring .stage{grid-template-columns:minmax(320px,430px) 400px}
 .ob-chips{display:flex;flex-wrap:wrap;gap:8px}
 .ob-chip{border:1px solid var(--gold-1);background:#0c2b24;color:#f2e6c8;border-radius:18px;padding:7px 12px;font-weight:700;font-size:13px;min-height:36px}
 .ob-chip i{font-style:normal;opacity:.8;margin-inline-start:4px}
+
+.ob-how{display:block;margin:6px auto 0;font-size:14px}
