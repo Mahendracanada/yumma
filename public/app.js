@@ -198,6 +198,7 @@ function goTab(name, fromBack) {
   if (name === 'home') tabHistory.length = 0;
   currentTab = name;
   const back = document.getElementById('appBack'); if (back) back.hidden = name === 'home';
+  if (name === 'family') { try { Contact.paint(); } catch {} }
   Object.entries(screens).forEach(([k, el]) => el.classList.toggle('active', k === name));
   $$('.tabbar button').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
   if (name === 'chat') { $('#chatBadge').hidden = true; scrollChat(); }
@@ -266,6 +267,34 @@ async function loadPromises() {
   renderMembers(); renderStandard(); await renderPromises();
   snapMember();
 }
+const Contact = (() => {
+  const key = () => `yumma-contact:${MEMBER}`;
+  const get = () => { try { const v = JSON.parse(localStorage.getItem(key()) || 'null'); return v && v.name && v.phone ? v : null; } catch { return null; } };
+  const sheet = $('#ecSheet'); let after = null;
+  function paint() {
+    const c = get(); $('#ecSaved').hidden = !c; if (c) $('#ecSaved').textContent = t('ec.savedLine', { name: c.name, phone: c.phone });
+    $('#ecEdit').textContent = t(c ? 'ec.change' : 'ec.set');
+  }
+  function open(then) {
+    after = then || null; const c = get();
+    $('#ecName').value = c?.name || ''; $('#ecPhone').value = c?.phone || ''; $('#ecMsg').textContent = t('ec.private');
+    sheet.hidden = false; hydrateIcons(sheet); setTimeout(() => $('#ecName').focus(), 60);
+  }
+  function close() { sheet.hidden = true; const f = after; after = null; if (f) f(); }
+  $('#ecSave').addEventListener('click', () => {
+    const name = $('#ecName').value.replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 40);
+    const phone = $('#ecPhone').value.replace(/[^+\d ()-]/g, '').trim().slice(0, 20);
+    if (!name) { $('#ecMsg').textContent = t('ec.needName'); $('#ecName').focus(); return; }
+    if (phone.replace(/\D/g, '').length < 7) { $('#ecMsg').textContent = t('ec.needPhone'); $('#ecPhone').focus(); return; }
+    try { localStorage.setItem(key(), JSON.stringify({ name, phone })); } catch {}
+    paint(); close(); toast(t('ec.saved', { name }));
+  });
+  $('#ecSkip').addEventListener('click', close);
+  sheet.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+  $('#ecEdit').addEventListener('click', () => open());
+  paint();
+  return { get, open, paint };
+})();
 $('#appBack').addEventListener('click', () => { Speech.cancel(); goTab(tabHistory.pop() || 'home', true); });
 // Save & exit keeps what was chosen; Exit puts every promise back the way it was when the screen opened.
 let prSnap = null;
@@ -277,6 +306,8 @@ $('#prSave').addEventListener('click', async () => {
   prSnap = null; const who = memberLabel();
   goTab('home'); toast(t('pr.savedExit', { n: promises.filter(isOn).length, who }));
   try { await loadPromises(); const n = promises.filter(isOn).length; toast(n ? t('pr.savedExit', { n, who }) : t('pr.savedNone', { who })); } catch {}
+  // Once the promises are set, Yumma asks who she should offer to call in an emergency.
+  if (!Contact.get()) setTimeout(() => Contact.open(), 900);
 });
 $('#prExit').addEventListener('click', async () => {
   const snap = prSnap || {}; prSnap = null; const keep = MEMBER; let changed = false;
@@ -678,29 +709,51 @@ $('#ovContinue').addEventListener('click', () => { skipOverlay = true; Speech.ca
 $('#ovPromise').addEventListener('click', () => { Speech.cancel(); playPromiseInOverlay(); });
 
 // ---------------------------------------------------------------- cards in the chat after the intervention
+// After an intervention the findings come as one swipeable set of cards: risk first, then the rest.
 function renderCards(p) {
+  const slides = []; const realAdd = html => { slides.push(html); return null; };
   const a = p.assessment; const posture = a.protectionPlan?.posture || 'INFORMATIONAL';
   const text = p.conversation?.explanation || a.response;
   addYumma(text);
+  const addCard = realAdd;
   const signs = (a.risk.reasons || []).slice(0, 4).map(x => `<span>${ico('alert')}${escapeHtml(signName(x.reason))}</span>`).join('');
   addCard(`<div class="card risk-card"><div class="rc-top"><div class="rc-gauge">${riskGauge(a.risk.level, a.risk.score)}<span class="risk ${escapeHtml(a.risk.level)}">${escapeHtml(t('card.risk', { level: levelName(a.risk.level) }))}</span></div><div class="decision ${escapeHtml(posture)}">${medal('shield', 'sm')}<div><span>${escapeHtml(t('card.decision'))}</span><strong>${escapeHtml(postureName(posture))}</strong></div></div></div>${signs ? `<div class="signs ${escapeHtml(a.risk.level)}">${signs}</div>` : ''}</div>`);
   const pickedCard = a.context?.recalledContracts?.length ? pickPromise(a) : { text: '', id: null };
   const promise = pickedCard.text;
   if (promise) {
-    const row = addCard(`<div class="card promise-card"><div class="card-head">${medal('wave', 'sm')}<div><strong>${escapeHtml(t('card.promise'))}</strong><small>${escapeHtml(t('card.promiseSub'))}</small></div></div><p class="vm-quote" dir="auto">${escapeHtml(quote(promise))}</p>${WAVEFORM}<button type="button" class="pill-btn gold" data-play-promise>${ico('play')}${escapeHtml(t('ov.hear'))}</button></div>`);
-    row.querySelector('[data-play-promise]').addEventListener('click', async () => { if (await yummaVoice.has(pickedCard.id)) yummaVoice.play(pickedCard.id).catch(() => {}); else speakInChat(promise, null); });
+    addCard(`<div class="card promise-card"><div class="card-head">${medal('wave', 'sm')}<div><strong>${escapeHtml(t('card.promise'))}</strong><small>${escapeHtml(t('card.promiseSub'))}</small></div></div><p class="vm-quote" dir="auto">${escapeHtml(quote(promise))}</p>${WAVEFORM}<button type="button" class="pill-btn gold" data-play-promise>${ico('play')}${escapeHtml(t('ov.hear'))}</button></div>`);
   }
-  const fc = a.familyCheck;
+  const playPromise = async () => { if (await yummaVoice.has(pickedCard.id)) yummaVoice.play(pickedCard.id).catch(() => {}); else speakInChat(promise, null); };
+  const fc = a.familyCheck; let familyQ = null;
   if (fc?.applies) {
     if (fc.questions?.length) {
       const q = fc.questions[0];
-      const row = addCard(`<div class="card family-card"><div class="card-head">${medal('family', 'sm')}<div><strong>${escapeHtml(t('card.family'))}</strong><small>${escapeHtml(t('card.familySub'))}</small></div></div><p class="fq" dir="auto">${escapeHtml(t('card.askCaller', { q: q.question }))}</p><form class="fc-row"><input type="text" maxlength="80" dir="auto" placeholder="${escapeHtml(t('card.answerPh'))}" aria-label="${escapeHtml(t('card.answerPh'))}"><button type="submit">${escapeHtml(t('card.check'))}</button></form><div class="family-result" role="status" aria-live="polite"></div><p class="fm-foot">${ico('check')}${escapeHtml(t('card.youDecide'))}</p></div>`);
-      row.querySelector('form').addEventListener('submit', e => { e.preventDefault(); checkFamily(q.id, row.querySelector('input').value, row.querySelector('.family-result')); });
-      setTimeout(() => scrollChat(row), 250);
+      addCard(`<div class="card family-card"><div class="card-head">${medal('family', 'sm')}<div><strong>${escapeHtml(t('card.family'))}</strong><small>${escapeHtml(t('card.familySub'))}</small></div></div><p class="fq" dir="auto">${escapeHtml(t('card.askCaller', { q: q.question }))}</p><form class="fc-row"><input type="text" maxlength="80" dir="auto" placeholder="${escapeHtml(t('card.answerPh'))}" aria-label="${escapeHtml(t('card.answerPh'))}"><button type="submit">${escapeHtml(t('card.check'))}</button></form><div class="family-result" role="status" aria-live="polite"></div><p class="fm-foot">${ico('check')}${escapeHtml(t('card.youDecide'))}</p></div>`);
+      familyQ = q;
     } else addYumma(LANG === 'ar' ? t('card.familyNoQ') : (fc.suggestion || t('card.setFamily')));
   }
   const next = a.protectionPlan?.nextStep; const acted = a.protectionPlan?.ifAlreadyActed;
-  if (next || acted) addCard(`<div class="card next-card"><div class="card-head">${medal('phone', 'sm')}<div><strong>${escapeHtml(t('card.next'))}</strong><small>${escapeHtml(t('card.nextSub'))}</small></div></div>${next ? `<p dir="auto">${escapeHtml(next)}</p>` : ''}${acted ? `<p class="acted" dir="auto">${escapeHtml(acted)}</p>` : ''}</div>`);
+  const ec = Contact.get(); const risky = posture !== 'INFORMATIONAL';
+  const callBtn = ec && risky ? `<a class="pill-btn gold call-btn" href="tel:${escapeHtml(ec.phone.replace(/[^+\d]/g, ''))}">${ico('phone')}${escapeHtml(t('ec.call', { name: ec.name }))}</a><small class="call-sub">${escapeHtml(t('ec.callSub'))}</small>` : '';
+  if (next || acted || callBtn) addCard(`<div class="card next-card"><div class="card-head">${medal('phone', 'sm')}<div><strong>${escapeHtml(t('card.next'))}</strong><small>${escapeHtml(t('card.nextSub'))}</small></div></div>${next ? `<p dir="auto">${escapeHtml(next)}</p>` : ''}${callBtn}${acted ? `<p class="acted" dir="auto">${escapeHtml(acted)}</p>` : ''}</div>`);
+  if (!slides.length) return;
+  const n = slides.length;
+  const row = add(`<div class="deck" role="region" aria-roledescription="carousel" aria-label="${escapeHtml(t('deck.label'))}">
+    ${n > 1 ? `<div class="deck-nav"><button type="button" class="deck-arrow" data-dir="-1" aria-label="${escapeHtml(t('deck.prev'))}">‹</button><span class="deck-dots" aria-hidden="true">${slides.map((_, i) => `<i${i ? '' : ' class="on"'}></i>`).join('')}</span><span class="deck-count">${escapeHtml(t('deck.slide', { i: 1, n }))} · ${escapeHtml(t('deck.swipe'))}</span><button type="button" class="deck-arrow" data-dir="1" aria-label="${escapeHtml(t('deck.next'))}">›</button></div>` : ''}
+    <div class="deck-track" tabindex="0">${slides.map((h, i) => `<div class="deck-slide" role="group" aria-roledescription="slide" aria-label="${escapeHtml(t('deck.slide', { i: i + 1, n }))}">${h}</div>`).join('')}</div>
+  </div>`, 'row card-row deck-row');
+  const track = row.querySelector('.deck-track');
+  const idx = () => Math.round(Math.abs(track.scrollLeft) / Math.max(1, track.clientWidth));
+  const paint = () => { const i = Math.min(n - 1, idx()); row.querySelectorAll('.deck-dots i').forEach((d, k) => d.classList.toggle('on', k === i)); const c = row.querySelector('.deck-count'); if (c) c.textContent = t('deck.slide', { i: i + 1, n }) + (i < n - 1 ? ' · ' + t('deck.swipe') : ''); };
+  const go = i => { const k = Math.max(0, Math.min(n - 1, i)); track.scrollTo({ left: (LANG === 'ar' ? -1 : 1) * k * track.clientWidth, behavior: 'smooth' }); chat.scrollTo({ top: Math.max(0, row.offsetTop - 8), behavior: 'smooth' }); };
+  row.deckGo = go;
+  track.addEventListener('scroll', () => requestAnimationFrame(paint), { passive: true });
+  row.querySelectorAll('.deck-arrow').forEach(b => b.addEventListener('click', () => go(idx() + Number(b.dataset.dir) * (LANG === 'ar' ? -1 : 1))));
+  track.addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); go(idx() + ((e.key === 'ArrowRight') !== (LANG === 'ar') ? 1 : -1)); } });
+  row.querySelector('[data-play-promise]')?.addEventListener('click', playPromise);
+  const form = row.querySelector('.family-card form');
+  if (form && familyQ) form.addEventListener('submit', e => { e.preventDefault(); checkFamily(familyQ.id, form.querySelector('input').value, form.parentElement.querySelector('.family-result')); });
+  setTimeout(() => scrollChat(row), 250);
 }
 async function checkFamily(id, answer, out) {
   if (!answer || !answer.trim()) { out.textContent = t('fam.typeFirst'); out.className = 'family-result'; return; }
@@ -1099,6 +1152,7 @@ const Tour = (() => {
   function answerAsScammer() {
     const forms = $$('#chat .family-card form'); const f = forms[forms.length - 1];
     if (!f) return false;
+    const deck = f.closest('.deck-row'); if (deck?.deckGo) deck.deckGo([...deck.querySelectorAll('.deck-slide')].indexOf(f.closest('.deck-slide')));
     f.querySelector('input').value = SCAMMER_GUESS;
     if (f.requestSubmit) f.requestSubmit(); else f.querySelector('button').click();
     return true;

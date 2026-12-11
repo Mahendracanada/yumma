@@ -122,6 +122,11 @@ async def walk(p, lang, results, vw=1280, vh=900, tag=''):
     await page.fill('#familyAnswer', 'Machboos'); await page.check('#familyConsent'); await page.click('#saveFamily')
     await page.wait_for_timeout(600)
     await axe(page, f'{L} family question', results)
+    # v2.10.0: the emergency contact Yumma offers to call
+    await page.click('#ecEdit'); await page.wait_for_timeout(300)
+    await page.fill('#ecName', 'Omar (my son)' if lang == 'en' else 'عمر (ابني)'); await page.fill('#ecPhone', '+971 50 123 4567')
+    await axe(page, f'{L} emergency contact', results)
+    await page.click('#ecSave'); await page.wait_for_timeout(300)
     await page.click('.tabbar button[data-tab=home]')
     await page.evaluate("notify(PRESET_TEXT['family-new-number'].text, PRESET_TEXT['family-new-number'].from)")
     await page.wait_for_timeout(700)
@@ -134,7 +139,7 @@ async def walk(p, lang, results, vw=1280, vh=900, tag=''):
         if await page.evaluate("!document.querySelector('#holoOverlay').hidden"): await page.click('#ovContinue')
     await page.wait_for_timeout(1500)
     await page.wait_for_function("document.querySelectorAll('.card').length >= 3", timeout=20000)
-    await axe(page, f'{L} chat with risk, promise, family cards', results)
+    await axe(page, f'{L} chat with swipeable risk, promise, family and next-step cards', results)
     if await page.is_visible('#hoodBtnHdr'):
         await page.click('#hoodBtnHdr'); await page.wait_for_timeout(500)
         await axe(page, f'{L} judges panel open', results)

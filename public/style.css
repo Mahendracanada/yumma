@@ -686,3 +686,35 @@ body.touring .stage{grid-template-columns:minmax(320px,430px) 400px}
   .pr-foot{margin-top:6px}
   #screen-promises .pr-headrow h2{font-size:17px}
 }
+/* ---------- Swipeable result cards (v2.10.0) ---------- */
+.deck-row{display:block}
+.deck{width:100%;min-width:0}
+.deck-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;gap:0;scrollbar-width:none;border-radius:18px;outline-offset:3px}
+.deck-track::-webkit-scrollbar{display:none}
+.deck-slide{flex:0 0 100%;min-width:0;scroll-snap-align:start;padding:0 2px;box-sizing:border-box}
+.deck-slide > .card{height:100%}
+.deck-nav{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:8px}
+.deck-arrow{width:34px;height:34px;border-radius:50%;border:1px solid var(--gold-3);background:#0b2620;color:#f2e6c8;font-size:22px;line-height:1;padding:0 0 3px;display:grid;place-items:center}
+.deck-dots{display:flex;gap:6px}
+.deck-dots i{width:7px;height:7px;border-radius:50%;background:#3d6b5f;transition:all .2s}
+.deck-dots i.on{width:20px;border-radius:4px;background:var(--gold-2)}
+.deck-count{font-size:12px;color:#cfe0d9;min-width:44px;text-align:center}
+.call-btn{display:inline-flex;align-items:center;gap:6px;margin:10px 0 2px;text-decoration:none;font-weight:800}
+.call-sub{display:block;font-size:12px;color:#bcd2ca;margin-bottom:6px}
+/* ---------- Emergency contact ---------- */
+.ec-box{margin-top:16px;padding:12px;border-radius:16px;border:1px solid var(--line-2);background:#0b2620;display:grid;gap:8px}
+.pg-head.sm{display:flex;gap:10px;align-items:center}
+.pg-head.sm h3{margin:0;font-size:15px;color:#fff}
+.ec-saved{margin:0;font-size:14px;font-weight:700;color:#f3e3b5}
+.sheet{position:absolute;inset:0;z-index:40;display:flex;align-items:flex-end;background:#0009;border-radius:inherit}
+.sheet[hidden]{display:none}
+.sheet-in{width:100%;display:grid;gap:8px;padding:18px 18px 22px;border-radius:24px 24px 40px 40px;background:linear-gradient(180deg,#123b31,#0a211c);border-top:1px solid var(--gold-3);box-shadow:0 -12px 30px #0009;animation:obRise .35s ease both}
+.sheet-in .medal{margin:0 auto}
+.sheet-in h2{margin:0;text-align:center;font:400 20px/1.2 var(--serif);color:#fff}
+.sheet-in .note{margin:0;text-align:center}
+.sheet-in input{width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--line-2);background:#071a15;color:#fff;font-size:15px}
+.sheet-actions{display:grid;grid-template-columns:1.4fr 1fr;gap:8px;margin-top:4px}
+.deck-track{align-items:flex-start}
+.deck-slide > .card{height:auto}
+.deck-nav{margin:0 0 8px;justify-content:space-between}
+.deck-count{flex:1;text-align:left;min-width:0}

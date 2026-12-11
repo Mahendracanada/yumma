@@ -7,7 +7,7 @@
 <meta name="description" content="Yumma, a pre-commitment AI agent that protects a family the way a mother does.">
 <title>Yumma · Life Intelligence</title>
 <link rel="icon" href="/yumma-portrait.jpg">
-<link rel="stylesheet" href="/style.css?v=2.10.0j">
+<link rel="stylesheet" href="/style.css?v=2.10.0k">
 </head>
 <body>
 <section class="story" id="story" aria-labelledby="storyTitle" hidden>
@@ -244,10 +244,31 @@
             <button id="saveFamily" class="primary" type="button" data-i18n="fq.save">Save question</button>
             <p id="familyStatus" class="note" role="status"></p>
           </details>
+          <div class="ec-box" id="ecBox">
+            <div class="pg-head sm"><span class="medal sm" data-icon="phone"></span><div><p class="eyebrow" data-i18n="ec.eyebrow">EMERGENCY CONTACT</p><h3 data-i18n="ec.title">Who Yumma offers to call</h3></div></div>
+            <p class="ec-saved" id="ecSaved" hidden></p>
+            <button class="secondary" id="ecEdit" type="button" data-i18n="ec.set">Set an emergency contact</button>
+          </div>
         </section>
       </div>
 
       <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+      <div class="sheet" id="ecSheet" role="dialog" aria-modal="true" aria-labelledby="ecSheetTitle" hidden>
+        <div class="sheet-in">
+          <span class="medal" data-icon="phone"></span>
+          <h2 id="ecSheetTitle" data-i18n="ec.sheetTitle">Who should Yumma call in an emergency?</h2>
+          <p class="note" data-i18n="ec.sheetLede">When a message pressures you, Yumma will offer to call this person for you. It is always your choice to call.</p>
+          <label class="fld" for="ecName" data-i18n="ec.name">Their name</label>
+          <input id="ecName" type="text" maxlength="40" dir="auto" autocomplete="off" placeholder="For example, Omar (my son)" data-i18n-ph="ec.namePh">
+          <label class="fld" for="ecPhone" data-i18n="ec.phone">Their phone number</label>
+          <input id="ecPhone" type="tel" maxlength="20" inputmode="tel" autocomplete="off" placeholder="+971 50 123 4567">
+          <p class="note small" id="ecMsg" role="status" data-i18n="ec.private">Kept only on this phone. Please use a test number in this demo.</p>
+          <div class="sheet-actions">
+            <button class="primary" id="ecSave" type="button" data-i18n="ec.save">Save contact</button>
+            <button class="secondary" id="ecSkip" type="button" data-i18n="ec.skip">Not now</button>
+          </div>
+        </div>
+      </div>
       <nav class="tabbar" aria-label="App sections" data-i18n-aria="aria.sections">
         <button type="button" data-tab="home" class="active"><span data-icon="home"></span><small data-i18n="tab.home">Home</small></button>
         <button type="button" data-tab="chat"><span data-icon="message"></span><small data-i18n="tab.chat">Chat</small><i class="badge" id="chatBadge" hidden></i></button>
@@ -307,8 +328,8 @@
     <p class="note foot">Synthetic user and test messages only. Yumma never moves money, handles a code or contacts anyone on its own.</p>
   </aside>
 </main>
-<script src="/i18n.js?v=2.10.0j"></script>
-<script src="/standard-promises.js?v=2.10.0j"></script>
-<script src="/app.js?v=2.10.0j"></script>
+<script src="/i18n.js?v=2.10.0k"></script>
+<script src="/standard-promises.js?v=2.10.0k"></script>
+<script src="/app.js?v=2.10.0k"></script>
 </body>
 </html>

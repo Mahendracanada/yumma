@@ -3,8 +3,8 @@
  "date": "2026-12-11",
  "version": "2.10.0",
  "rules": "WCAG 2.0, 2.1 and 2.2 level A and AA rules (axe tags wcag2a, wcag2aa, wcag21a, wcag21aa, wcag22aa)",
- "screens": 66,
- "coverage": "First open (sign on, confirm with UAE PASS or biometric, anyone else on this phone, welcome and channel choice, Yumma is on), Salma’s story (the landing page) and the six steps of the guided walk-through, then home, promises (all ten switched on with Select all, one of her own added, one switched off, voice controls and add-a-family-member open), family question, incoming message, Yumma stepping in (with the 30-second calm-pause countdown), chat with risk, promise and family cards, judges panel, larger text; the walk-through in English, the app screens in English and Arabic, at desktop (1280 px) and phone (390 px) sizes",
+ "screens": 70,
+ "coverage": "First open (sign on, confirm with UAE PASS or biometric, anyone else on this phone, welcome and channel choice, Yumma is on), Salma’s story (the landing page) and the six steps of the guided walk-through, then home, promises (all ten switched on with Select all, one of her own added, one switched off, voice controls and add-a-family-member open), family question, emergency contact, incoming message, Yumma stepping in (with the 30-second calm-pause countdown), chat with swipeable risk, promise, family and next-step cards, judges panel, larger text; the walk-through in English, the app screens in English and Arabic, at desktop (1280 px) and phone (390 px) sizes",
  "violations": 0,
  "rulesPassedPerScreen": [
   21,
@@ -12,7 +12,7 @@
  ],
  "contrast": {
   "method": "axe cannot decide contrast on gradient and image backgrounds, so each such text element was measured on the rendered screen: text colour against the most common background colour behind it, WCAG formula, 4.5:1 for normal text and 3:1 for large text; only the visible part of each element is measured, and elements hidden under another layer were skipped",
-  "measured": 1286,
+  "measured": 1311,
   "belowAA": 0,
   "lowestRatio": 4.98
  },
