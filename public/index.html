@@ -106,26 +106,23 @@
         </section>
 
         <section class="screen" id="screen-promises" aria-label="Your promises" data-i18n-aria="pr.title">
-          <div class="pg-head"><span class="medal" data-icon="mic"></span><div><p class="eyebrow" data-i18n="pr.eyebrow">CALM-STATE CONTRACT</p><h2 data-i18n="pr.title">Your promises, in your own voice</h2></div></div>
-          <p class="note" data-i18n="pr.note">Choose as many promises as you like, from the list or in your own words. Switch any promise off, or back on, at any time.</p>
-          <div class="pr-who">
-            <p class="fld" data-i18n="pr.who">Whose promises?</p>
-            <div class="pr-members" id="memberChips" role="radiogroup" aria-label="Family member"></div>
-            <details class="pr-addmember"><summary data-i18n="pr.addMember">+ Add a family member</summary>
-              <div class="pr-addrow"><input id="memberName" type="text" maxlength="40" dir="auto" placeholder="Name" data-i18n-ph="pr.memberPh" aria-label="Name"><button id="saveMember" class="pill-btn" type="button" data-i18n="pr.addMemberBtn">Add</button></div>
-            </details>
-            <p class="note small" data-i18n="pr.memberNote">Each family member keeps their own promises, on this phone or on their own phones.</p>
+          <div class="pr-headrow"><div><p class="eyebrow" data-i18n="pr.eyebrow">CALM-STATE CONTRACT</p><h2 data-i18n="pr.title">Your promises, in your own voice</h2></div></div>
+          <div class="pr-bar">
+            <div class="pr-members" id="memberChips" role="radiogroup" aria-label="Whose promises" data-i18n-aria="pr.who"></div>
+            <button type="button" class="pr-addbtn" id="addMemberBtn" aria-expanded="false" aria-controls="memberAdd" data-i18n-aria="pr.addMember" aria-label="Add a family member">+</button>
           </div>
-          <label class="fld" for="promiseScope" data-i18n="pr.scopeLabel">New promises apply on</label>
-          <select id="promiseScope" class="pr-scope">
-            <option value="all" data-i18n="pr.scopeAll">All of their devices</option>
-            <option value="this" data-i18n="pr.scopeThis">This phone only</option>
-          </select>
-          <label class="check"><input type="checkbox" id="promiseConsent"> <span data-i18n="pr.consent">I am calm, and I choose these promises myself. I can switch them off or remove them at any time.</span></label>
-          <div class="pr-head2"><p class="eyebrow" data-i18n="pr.suggested">SUGGESTED FOR THE UAE</p><span class="pr-count" id="stdCount"></span><button id="selectAll" class="pill-btn" type="button" data-i18n="pr.selectAll">Select all</button></div>
-          <div id="stdList" class="pr-std"></div>
-          <p class="eyebrow pr-sec" data-i18n="pr.ownTitle">YOUR OWN PROMISES</p>
-          <div class="fq-new" id="promiseNew">
+          <div class="pr-addrow" id="memberAdd" hidden><input id="memberName" type="text" maxlength="40" dir="auto" placeholder="Name" data-i18n-ph="pr.memberPh" aria-label="Name" data-i18n-aria="pr.memberPh"><button id="saveMember" class="pill-btn" type="button" data-i18n="pr.addMemberBtn">Add</button></div>
+          <div class="pr-tabs" role="tablist" aria-label="Promises">
+            <button type="button" role="tab" id="prTabStd" aria-selected="true" aria-controls="prPaneStd" data-pane="std" data-i18n="pr.tabStd">Suggested</button>
+            <button type="button" role="tab" id="prTabOwn" aria-selected="false" aria-controls="prPaneOwn" data-pane="own" data-i18n="pr.tabOwn">Your own</button>
+            <button type="button" role="tab" id="prTabSaved" aria-selected="false" aria-controls="prPaneSaved" data-pane="saved"><span data-i18n="pr.tabSaved">On &amp; off</span> <span class="pr-n" id="savedCount">0</span></button>
+          </div>
+          <p id="promiseStatus" class="pr-status" role="status"></p>
+          <div class="pr-pane" id="prPaneStd" role="tabpanel" aria-labelledby="prTabStd">
+            <div class="pr-head2"><span class="pr-count" id="stdCount"></span><button id="selectAll" class="pill-btn" type="button" data-i18n="pr.selectAll">Select all</button></div>
+            <div id="stdList" class="pr-std"></div>
+          </div>
+          <div class="pr-pane" id="prPaneOwn" role="tabpanel" aria-labelledby="prTabOwn" hidden>
             <label class="fld" for="promiseOwnText" data-i18n="pr.ownLabel">Your promise, in your own words</label>
             <textarea id="promiseOwnText" rows="3" maxlength="300" dir="auto" placeholder="I will never …" data-i18n-ph="pr.ownPh"></textarea>
             <label class="fld" for="promiseTriggers" data-i18n="pr.wordsLabel">Remind me when a message mentions</label>
@@ -133,11 +130,18 @@
             <button id="savePromise" class="primary" type="button" data-i18n="pr.save">Add my promise</button>
             <p class="note small" data-i18n="pr.ownMore">Add as many as you like.</p>
           </div>
-          <p id="promiseStatus" class="note" role="status"></p>
-          <p class="eyebrow pr-sec" data-i18n="pr.voiceTitle">YOUR PROMISES · SWITCH ON OR OFF, AND RECORD</p>
-          <label class="check"><input type="checkbox" id="voiceConsent"> <span data-i18n="pr.voiceConsent">I agree to record my promises. Recordings stay on this phone and are never uploaded.</span></label>
-          <p id="voiceRecordStatus" class="note" role="status" data-i18n="pr.recLimit">Each recording is up to 15 seconds.</p>
-          <div id="promiseList" class="pr-list">Loading…</div>
+          <div class="pr-pane" id="prPaneSaved" role="tabpanel" aria-labelledby="prTabSaved" hidden>
+            <label class="check"><input type="checkbox" id="voiceConsent"> <span data-i18n="pr.voiceConsent">I agree to record my promises. Recordings stay on this phone and are never uploaded.</span></label>
+            <div id="promiseList" class="pr-list">Loading…</div>
+          </div>
+          <div class="pr-foot">
+            <label for="promiseScope" data-i18n="pr.scopeLabel">New promises apply on</label>
+            <select id="promiseScope" class="pr-scope">
+              <option value="all" data-i18n="pr.scopeAll">All of their devices</option>
+              <option value="this" data-i18n="pr.scopeThis">This phone only</option>
+            </select>
+            <p class="note small" data-i18n="pr.consentLine">Choosing a promise confirms you are calm and choosing it yourself. You can switch it off or remove it at any time.</p>
+          </div>
         </section>
 
         <section class="screen" id="screen-family" aria-label="Family question" data-i18n-aria="fq.eyebrow">

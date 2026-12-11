@@ -261,13 +261,14 @@ function renderMembers() {
 /** The standard list: a tick means the promise is saved and switched on for this member on this phone. */
 function stdRow(std) { return promises.find(p => p.standardId === std.id || p.commitment === std.text || p.commitment === std.textAr); }
 function renderStandard() {
-  const rows = PROMISE_LIB.STANDARD_PROMISES.map(std => {
+  $('#stdList').innerHTML = PROMISE_LIB.STANDARD_PROMISES.map(std => {
     const row = stdRow(std), on = Boolean(row && isOn(row));
-    return `<label class="pr-opt${on ? ' on' : ''}"><input type="checkbox" data-std="${escapeHtml(std.id)}" ${on ? 'checked' : ''}><span dir="auto">${escapeHtml(quote(PROMISE_LIB.textIn(std, LANG)))}</span>${row && !on ? `<em>${escapeHtml(t('state.paused'))}</em>` : ''}</label>`;
+    const title = LANG === 'ar' ? (std.titleAr || std.title) : std.title;
+    return `<label class="pr-opt${on ? ' on' : ''}"><input type="checkbox" data-std="${escapeHtml(std.id)}" ${on ? 'checked' : ''}><span class="pr-opt-t"><b dir="auto">${escapeHtml(title)}</b><span class="sr-only" dir="auto">${escapeHtml(PROMISE_LIB.textIn(std, LANG))}</span></span>${row && !on ? `<em>${escapeHtml(t('pr.isOff'))}</em>` : ''}</label>`;
   }).join('');
-  $('#stdList').innerHTML = rows;
   const n = PROMISE_LIB.STANDARD_PROMISES.filter(std => { const r = stdRow(std); return r && isOn(r); }).length;
   $('#stdCount').textContent = t('pr.stdCount', { n, total: PROMISE_LIB.STANDARD_PROMISES.length });
+  $('#selectAll').disabled = n === PROMISE_LIB.STANDARD_PROMISES.length;
 }
 async function renderPromises() {
   const list = $('#promiseList');
@@ -275,26 +276,29 @@ async function renderPromises() {
   const voices = await Promise.all(ordered.map(p => yummaVoice.has(p.id)));
   list.innerHTML = ordered.length
     ? ordered.map((p, i) => { const on = isOn(p); return `<div class="pr-item${on ? '' : ' off'}" data-pid="${escapeHtml(p.id)}">
-        <div class="pr-top"><b>${escapeHtml(t('pr.counter', { i: i + 1 }))}</b>
-          <span class="pr-where">${escapeHtml(t(p.device === 'all' ? 'pr.onAll' : 'pr.onThis'))}</span>
-          <button type="button" class="pr-switch${on ? ' on' : ''}" role="switch" aria-checked="${on}" data-toggle><i></i>${escapeHtml(t(on ? 'pr.isOn' : 'pr.isOff'))}</button></div>
-        <blockquote class="promise-quote" dir="auto">${escapeHtml(quote(p.commitment))}</blockquote>
-        <small dir="auto">${escapeHtml(t('pr.reminds', { words: wordsIn(p.triggers) }))} · ${escapeHtml(t(voices[i] ? 'state.inVoice' : 'pr.notRecorded'))}</small>
-        <div class="rec-row">
-          <button class="rec" type="button" data-rec ${on ? '' : 'disabled'}><i></i>${escapeHtml(t('pr.record'))}</button>
-          <button class="ghost" type="button" data-stop disabled>${escapeHtml(t('pr.stop'))}</button>
-          <button class="ghost" type="button" data-play ${voices[i] ? '' : 'disabled'}>${escapeHtml(t('pr.play'))}</button>
-          <button class="ghost danger" type="button" data-delvoice ${voices[i] ? '' : 'disabled'}>${escapeHtml(t('pr.deleteRec'))}</button>
-          <button class="ghost danger" type="button" data-remove>${escapeHtml(t('pr.remove'))}</button>
-        </div></div>`; }).join('')
+        <div class="pr-row">
+          <div class="pr-txt"><p class="pr-q" dir="auto">${escapeHtml(quote(p.commitment))}</p></div>
+          <button type="button" class="pr-switch${on ? ' on' : ''}" role="switch" aria-checked="${on}" aria-label="${escapeHtml(t(on ? 'pr.isOn' : 'pr.isOff'))}" data-toggle><i></i>${escapeHtml(t(on ? 'pr.isOn' : 'pr.isOff'))}</button>
+        </div>
+        <details class="pr-more"><summary>${escapeHtml(t(p.device === 'all' ? 'pr.onAll' : 'pr.onThis'))} · ${escapeHtml(t(voices[i] ? 'state.inVoice' : 'pr.notRecorded'))} · <u>${escapeHtml(t('pr.voiceMore'))}</u></summary>
+          <small dir="auto">${escapeHtml(t('pr.reminds', { words: wordsIn(p.triggers) }))}</small>
+          <div class="rec-row">
+            <button class="rec" type="button" data-rec ${on ? '' : 'disabled'}><i></i>${escapeHtml(t('pr.record'))}</button>
+            <button class="ghost" type="button" data-stop disabled>${escapeHtml(t('pr.stop'))}</button>
+            <button class="ghost" type="button" data-play ${voices[i] ? '' : 'disabled'}>${escapeHtml(t('pr.play'))}</button>
+            <button class="ghost danger" type="button" data-delvoice ${voices[i] ? '' : 'disabled'}>${escapeHtml(t('pr.deleteRec'))}</button>
+            <button class="ghost danger" type="button" data-remove>${escapeHtml(t('pr.remove'))}</button>
+          </div>
+        </details></div>`; }).join('')
     : `<p class="note">${escapeHtml(t('pr.empty', { name: memberName() }))}</p>`;
   const on = promises.filter(isOn), any = voices.some(Boolean);
+  $('#savedCount').textContent = `${on.length}/${promises.length}`;
   $('#homePromise').textContent = promiseLine ? `${quote(promiseLine)}${on.length > 1 ? `  ${t('home.more', { n: on.length - 1 })}` : ''}` : t('state.notSet');
   $('#homePromiseState').textContent = t(any ? 'state.inVoice' : (on.length ? 'state.saved' : (promises.length ? 'state.paused' : 'state.setUp')));
   $('#homePromiseState').className = 'sc-state ' + (on.length ? 'ok' : 'todo');
 }
 const promiseStatus = msg => { $('#promiseStatus').textContent = msg; };
-const needCalm = () => { if ($('#promiseConsent').checked) return false; promiseStatus(t('pr.needConsent')); $('#promiseConsent').focus(); return true; };
+const needCalm = () => false; // the screen states that choosing a promise is the person's calm, own choice
 const scope = () => ($('#promiseScope').value === 'this' ? 'this' : 'all');
 /** Switch a standard promise on (saving it the first time) or off. Switching off keeps it, ready to switch back on. */
 async function setStandard(std, on) {
@@ -318,14 +322,29 @@ $('#selectAll').addEventListener('click', async () => {
   if (needCalm()) return;
   const all = PROMISE_LIB.STANDARD_PROMISES;
   $$('#stdList input[data-std]').forEach(b => { b.checked = true; b.closest('.pr-opt').classList.add('on'); });
+  $('#selectAll').disabled = true; promiseStatus(t('pr.saving'));
   try { for (const std of all) await setStandard(std, true); promiseStatus(t('pr.allOn', { n: all.length })); }
   catch (e) { promiseStatus(e.message); }
   await loadPromises();
 });
+function showPane(name) {
+  $$('.pr-tabs [role=tab]').forEach(b => { const on = b.dataset.pane === name; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; });
+  $('#prPaneStd').hidden = name !== 'std'; $('#prPaneOwn').hidden = name !== 'own'; $('#prPaneSaved').hidden = name !== 'saved';
+}
+$('.pr-tabs').addEventListener('click', ev => { const b = ev.target.closest('[role=tab]'); if (b) showPane(b.dataset.pane); });
+$('.pr-tabs').addEventListener('keydown', ev => {
+  if (!['ArrowLeft', 'ArrowRight'].includes(ev.key)) return;
+  const tabs = $$('.pr-tabs [role=tab]'), i = tabs.findIndex(b => b.getAttribute('aria-selected') === 'true');
+  const next = tabs[(i + (ev.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length]; showPane(next.dataset.pane); next.focus();
+});
+$('#addMemberBtn').addEventListener('click', () => {
+  const open = $('#memberAdd').hidden; $('#memberAdd').hidden = !open; $('#addMemberBtn').setAttribute('aria-expanded', String(open));
+  if (open) $('#memberName').focus();
+});
 $('#memberChips').addEventListener('click', async ev => {
   const b = ev.target.closest('[data-member]'); if (!b || b.dataset.member === MEMBER) return;
   MEMBER = b.dataset.member; try { localStorage.setItem('yumma-member', MEMBER); } catch {}
-  $('#promiseConsent').checked = false; promiseStatus(t('pr.nowFor', { name: b.textContent }));
+  promiseStatus(t('pr.nowFor', { name: b.textContent }));
   await loadPromises();
 });
 $('#saveMember').addEventListener('click', async () => {
@@ -333,7 +352,7 @@ $('#saveMember').addEventListener('click', async () => {
   try {
     const d = await postJSON(`/api/calm-contract/${PROFILE}/members`, { name });
     MEMBER = d.member.id; try { localStorage.setItem('yumma-member', MEMBER); } catch {}
-    $('#memberName').value = ''; $('.pr-addmember').open = false; $('#promiseConsent').checked = false;
+    $('#memberName').value = ''; $('#memberAdd').hidden = true; $('#addMemberBtn').setAttribute('aria-expanded', 'false');
     promiseStatus(t('pr.nowFor', { name: d.member.name }));
   } catch (e) { promiseStatus(e.message); }
   await loadPromises();
@@ -351,7 +370,7 @@ $('#savePromise').addEventListener('click', async () => {
     await postJSON(`/api/calm-contract/${PROFILE}`, { contract: { commitment, triggers, device: scope(), selfAttestedCalm: true }, consent: CONSENT });
     promiseStatus(t('pr.saved'));
     $('#promiseOwnText').value = ''; $('#promiseTriggers').value = ''; triggersEdited = false;
-    await loadPromises();
+    await loadPromises(); showPane('saved');
   } catch (e) { promiseStatus(e.message); }
 });
 (function initPromiseRecorder() {
