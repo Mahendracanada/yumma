@@ -7,31 +7,52 @@
 <meta name="description" content="Yumma, a pre-commitment AI agent that protects a family the way a mother does.">
 <title>Yumma · Life Intelligence</title>
 <link rel="icon" href="/yumma-portrait.jpg">
-<link rel="stylesheet" href="/style.css?v=2.10.0g">
+<link rel="stylesheet" href="/style.css?v=2.10.0h">
 </head>
 <body>
 <section class="story" id="story" aria-labelledby="storyTitle" hidden>
   <div class="story-in">
     <div class="story-text">
       <div class="brand"><span class="mark">Y</span><div><b>YUMMA</b><small>LIFE INTELLIGENCE</small></div></div>
-      <p class="eyebrow">A TWO-MINUTE WALK-THROUGH</p>
-      <h1 id="storyTitle">Meet Salma.</h1>
-      <p class="lede">Salma lives in Dubai. Her son Omar studies abroad, and when he needs help, she sends money. Scammers know this.</p>
-      <p class="lede">One evening a message arrives from a number she does not know: <q>Hi Mum, it’s me. My phone broke, this is my new number. I need AED 4,000 today. Please don’t call.</q> Worried, she could send it in two minutes.</p>
-      <blockquote class="user-story"><b>Salma’s user story</b>As a mother, I want the promise I made while calm to come back to me, in my own voice, when a message pressures me, so that I stop and check with my family before any money leaves.</blockquote>
-      <div class="story-actions"><button class="primary" id="tourStart" type="button">Walk through it with Salma</button><button class="linkish" id="tourSkip" type="button">Skip, I’ll explore on my own</button></div>
-      <p class="sound"><span data-icon="speaker"></span>Sound on: Yumma speaks. Salma is a synthetic user; use test messages only.</p>
+      <p class="eyebrow">A WORKING PROTOTYPE · PERSONAL AI AGENT</p>
+      <h1 id="storyTitle">Meet Yumma, your personal AI agent against scams.</h1>
+      <p class="lede">Yumma protects you the way a mother does. While you are calm, you make promises to yourself. When a message on WhatsApp, SMS, email or social media pressures you, Yumma pauses you, plays your own promise back in your own voice, and asks a family question that a cloned voice cannot answer. The decision always stays yours.</p>
+      <p class="lede small">This link is the working prototype. You can follow the agent from set-up to the moment it stops a scam, on a phone screen, with the steps it takes shown beside it.</p>
+      <p class="eyebrow choose">HOW WOULD YOU LIKE TO START?</p>
+      <div class="story-choices">
+        <div class="choice choice-rec">
+          <span class="choice-tag">Recommended · about 2 minutes</span>
+          <h2>Guided tour</h2>
+          <p>Follow Salma, a synthetic user in Dubai. Her son Omar studies abroad, and a <q>Hi Mum, this is my new number, I need AED 4,000</q> message arrives. Watch Yumma from set-up to the moment the money stays with her.</p>
+          <button class="primary" id="tourStart" type="button">Start the guided tour</button>
+        </div>
+        <div class="choice">
+          <span class="choice-tag">Your own pace</span>
+          <h2>Explore on my own</h2>
+          <p>Sign on with your own name, add family members, pick your promises, and send Yumma any test message, in English or Arabic.</p>
+          <button class="secondary" id="tourSkip" type="button">Explore on my own</button>
+        </div>
+      </div>
+      <p class="sound"><span data-icon="speaker"></span>Sound on: Yumma speaks. All people and data are synthetic; please use test messages only.</p>
     </div>
     <div class="story-side">
-      <figure class="story-fig"><img class="story-portrait" src="/yumma-portrait.jpg" alt="Yumma, the AI agent, shown as a woman in an emerald headscarf"><figcaption><b>Yumma</b>, the AI agent that looks after Salma</figcaption></figure>
-      <p class="eyebrow">WHAT YOU WILL SEE</p>
-      <ol class="story-steps">
-        <li><span>1</span><div><b>Salma switches Yumma on</b>with UAE PASS or Face ID, and picks her channels.</div></li>
-        <li><span>2</span><div><b>She makes her promises</b>while she is calm.</div></li>
-        <li><span>3</span><div><b>She sets a family question</b>only her family can answer.</div></li>
-        <li><span>4</span><div><b>The scam message arrives</b>on her phone.</div></li>
-        <li><span>5</span><div><b>Yumma steps in</b>with a pause and Salma’s own promise.</div></li>
-        <li><span>6</span><div><b>Salma decides</b>and the money stays with her.</div></li>
+      <div class="side-head"><img class="story-avatar" src="/yumma-portrait.jpg" alt=""><div><p class="eyebrow">WHAT MAKES YUMMA DIFFERENT</p><h2 class="side-title">Detection is everywhere. Your own promise is not.</h2></div></div>
+      <table class="compare">
+        <caption class="sr-only">How Yumma compares with bank apps and scam-call apps</caption>
+        <thead><tr><th scope="col">What it does</th><th scope="col">Bank apps</th><th scope="col">Scam-call apps</th><th scope="col" class="y">Yumma</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Warns about scam messages or calls</th><td>Inside their own app</td><td>Calls, mostly</td><td class="y"><span aria-hidden="true">✓</span> Every channel</td></tr>
+          <tr><th scope="row">Brings back your own calm-state promise</th><td>—</td><td>—</td><td class="y"><span aria-hidden="true">✓</span> In your own voice</td></tr>
+          <tr><th scope="row">Works whichever bank, wallet or app</th><td>Own customers only</td><td><span aria-hidden="true">✓</span> Yes</td><td class="y"><span aria-hidden="true">✓</span> Yes</td></tr>
+          <tr><th scope="row">Needs no access to your bank accounts</th><td>It is the bank</td><td><span aria-hidden="true">✓</span> Yes</td><td class="y"><span aria-hidden="true">✓</span> Yes</td></tr>
+          <tr><th scope="row">Involves your family, with consent</th><td>Some, a trusted person</td><td>—</td><td class="y"><span aria-hidden="true">✓</span> Family question</td></tr>
+          <tr><th scope="row">Answers a cloned family voice</th><td>Safe-phrase advice</td><td>Paid voice checks</td><td class="y"><span aria-hidden="true">✓</span> A question a clone can’t answer</td></tr>
+        </tbody>
+      </table>
+      <p class="compare-note">— not found in published features. A summary of slide 4 of the pitch deck (global and UAE banks, Norton, Truecaller and others; public sources, November 2026). Features may change.</p>
+      <p class="eyebrow">FROM SET-UP TO WORKING</p>
+      <ol class="flow">
+        <li>Sign on</li><li>Promises</li><li>Family question</li><li>Message arrives</li><li>Yumma steps in</li><li>You decide</li>
       </ol>
     </div>
   </div>
@@ -280,8 +301,8 @@
     <p class="note foot">Synthetic user and test messages only. Yumma never moves money, handles a code or contacts anyone on its own.</p>
   </aside>
 </main>
-<script src="/i18n.js?v=2.10.0g"></script>
-<script src="/standard-promises.js?v=2.10.0g"></script>
-<script src="/app.js?v=2.10.0g"></script>
+<script src="/i18n.js?v=2.10.0h"></script>
+<script src="/standard-promises.js?v=2.10.0h"></script>
+<script src="/app.js?v=2.10.0h"></script>
 </body>
 </html>

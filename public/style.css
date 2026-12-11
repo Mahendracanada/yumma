@@ -590,3 +590,34 @@ body.touring .stage{grid-template-columns:minmax(320px,430px) 400px}
 .ob-how{display:block;margin:6px auto 0;font-size:14px}
 .chip-btn.act{background:#163d33;color:#f3e3b5;border-color:#4d7d6d}
 #suggest{flex-wrap:wrap;overflow:visible}
+
+/* ---------- Landing (v2.10.0): what Yumma is, two ways in, and how it differs ---------- */
+.story h1{font:400 46px/1.08 var(--serif);max-width:640px}
+.story .lede.small{font-size:15.5px;color:#bcd2ca}
+.story .eyebrow.choose{margin-top:22px}
+.story-choices{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:10px 0 14px;max-width:660px}
+.choice{display:flex;flex-direction:column;gap:8px;padding:18px;border-radius:18px;background:#0b2a23;border:1px solid var(--line-2)}
+.choice.choice-rec{border-color:var(--gold-1);box-shadow:0 0 0 1px #e9cd8633,0 12px 30px #0006}
+.choice h2{margin:0;font:400 24px/1.15 var(--serif);color:#fff}
+.choice p{margin:0;flex:1;font-size:14px;line-height:1.5;color:#cfe0d9}
+.choice-tag{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--gold-1)}
+.choice button{margin-top:6px;padding:13px 16px;font-size:15px;width:100%}
+.story-side .side-head{display:flex;gap:14px;align-items:center;margin-bottom:14px}
+.story-avatar{width:64px;height:64px;flex:none;border-radius:50%;object-fit:cover;object-position:50% 18%;border:2px solid var(--gold-3)}
+.side-title{margin:2px 0 0;font:400 22px/1.2 var(--serif);color:#fff}
+.compare{width:100%;border-collapse:separate;border-spacing:0;font-size:12.5px;line-height:1.35}
+.compare th,.compare td{padding:8px 7px;border-bottom:1px solid #1d4a3f;text-align:left;vertical-align:top;color:#cfe0d9}
+.compare thead th{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--gold-2)}
+.compare tbody th{font-weight:700;color:#fff;width:34%}
+.compare .y{background:#1b3f2f;color:#f3e3b5;font-weight:700}
+.compare thead .y{background:linear-gradient(135deg,var(--gold-2),var(--gold-3));color:#1a1205;border-radius:10px 10px 0 0;text-align:center}
+.compare tbody tr:last-child .y{border-radius:0 0 10px 10px}
+.compare-note{margin:8px 0 16px;font-size:11.5px;line-height:1.45;color:#a9c3ba}
+.flow{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px;counter-reset:f}
+.flow li{counter-increment:f;font-size:12.5px;font-weight:700;color:#e8f1ed;padding:6px 10px;border-radius:999px;background:#0c2b24;border:1px solid var(--line-2)}
+.flow li::before{content:counter(f);display:inline-grid;place-items:center;width:18px;height:18px;margin-right:6px;border-radius:50%;font-size:11px;color:#1a1205;background:var(--gold-2)}
+@media (max-width:899px){
+  .story h1{font-size:32px}
+  .story-choices{grid-template-columns:1fr}
+  .compare{font-size:11.5px}
+}

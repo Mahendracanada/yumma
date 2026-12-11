@@ -12,7 +12,7 @@
  ],
  "contrast": {
   "method": "axe cannot decide contrast on gradient and image backgrounds, so each such text element was measured on the rendered screen: text colour against the most common background colour behind it, WCAG formula, 4.5:1 for normal text and 3:1 for large text; only the visible part of each element is measured, and elements hidden under another layer were skipped",
-  "measured": 1243,
+  "measured": 1248,
   "belowAA": 0,
   "lowestRatio": 4.98
  },
