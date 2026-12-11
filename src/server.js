@@ -4,8 +4,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { runSalmaJourney, ALLOWED_TOOLS } = require('./agent');
 const { buildWisdomGraph } = require('./wisdom-graph');
-const { createOpenAIAdapter, createModelRiskAdvisor } = require('./model-adapter');
-const modelAdapter = createOpenAIAdapter();
+const { createExplanationAdapter, createModelRiskAdvisor } = require('./model-adapter');
+const modelAdapter = createExplanationAdapter();
 const riskAdvisor = createModelRiskAdvisor();
 async function aiRiskSignal(message) {
   if (riskAdvisor.provider !== 'none' && !aiAllowed()) {
@@ -315,6 +315,7 @@ const server = http.createServer((req, res) => {
         const arabicReply = (followUp ? (replyLanguage || previous.request?.replyLanguage || previous.request?.detectedLanguage) : assessment.request?.replyLanguage) === 'ar';
         try {
           if (arabicReply) throw Object.assign(new Error('Arabic replies use Yumma’s fixed wording.'), { arabic: true });
+          if (modelAdapter.provider !== 'none' && !aiAllowed()) throw new Error('Daily AI cap reached; Yumma’s fixed wording is used.');
           const model = await modelAdapter.explain({ message, risk: assessment.risk, policy: assessment.policy,
             context: personalContext, response: assessment.response,
             conversationHistory: history, previousAssessment: followUp ? previous : null });

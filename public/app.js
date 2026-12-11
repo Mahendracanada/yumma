@@ -191,7 +191,10 @@ requestAnimationFrame(() => { homeHolo.classList.add('appear'); });
 // ---------------------------------------------------------------- navigation, clock, settings
 hydrateIcons();
 const screens = { home: $('#screen-home'), chat: $('#screen-chat'), promises: $('#screen-promises'), family: $('#screen-family') };
+let currentTab = 'home';
 function goTab(name) {
+  if (name === 'promises' && currentTab !== 'promises') snapStart();
+  currentTab = name;
   Object.entries(screens).forEach(([k, el]) => el.classList.toggle('active', k === name));
   $$('.tabbar button').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
   if (name === 'chat') { $('#chatBadge').hidden = true; scrollChat(); }
@@ -258,7 +261,36 @@ async function loadPromises() {
   promiseLine = on[0]?.commitment || '';
   if (on[0]) await yummaVoice.moveLegacyTo(on[0].id);
   renderMembers(); renderStandard(); await renderPromises();
+  snapMember();
 }
+// Save & exit keeps what was chosen; Exit puts every promise back the way it was when the screen opened.
+let prSnap = null;
+function snapStart() { prSnap = {}; snapMember(); }
+function snapMember() { if (prSnap && !prSnap[MEMBER]) prSnap[MEMBER] = new Map(promises.map(p => [p.id, isOn(p)])); }
+function toast(msg) { const el = $('#toast'); el.textContent = msg; el.hidden = false; clearTimeout(toast.timer); toast.timer = setTimeout(() => { el.hidden = true; }, 4200); }
+function memberLabel() { return members.find(m => m.id === MEMBER)?.name || ownerName(); }
+$('#prSave').addEventListener('click', async () => {
+  prSnap = null; await loadPromises();
+  const n = promises.filter(isOn).length;
+  goTab('home'); toast(n ? t('pr.savedExit', { n, who: memberLabel() }) : t('pr.savedNone', { who: memberLabel() }));
+});
+$('#prExit').addEventListener('click', async () => {
+  const snap = prSnap || {}; prSnap = null; const keep = MEMBER; let changed = false;
+  promiseStatus(t('pr.undoing'));
+  try {
+    for (const [mid, before] of Object.entries(snap)) {
+      MEMBER = mid;
+      const d = await (await fetch(`/api/calm-contract/${PROFILE}`, { headers: whoHeaders() })).json();
+      for (const p of d.contracts || []) {
+        const url = `/api/calm-contract/${PROFILE}/${encodeURIComponent(p.id)}`;
+        if (!before.has(p.id)) { changed = true; await sendJSON('DELETE', url, { consent: { granted: true, purpose: 'Exit without saving' } }); }
+        else if (before.get(p.id) !== isOn(p)) { changed = true; await sendJSON('PATCH', url, before.get(p.id) ? { active: true, consent: CONSENT } : { active: false, consent: { granted: true, purpose: 'Exit without saving' } }); }
+      }
+    }
+  } catch (e) { promiseStatus(e.message); }
+  MEMBER = keep; await loadPromises(); promiseStatus('');
+  goTab('home'); toast(t('pr.exited'));
+});
 function renderMembers() {
   $('#memberChips').innerHTML = members.map(m => `<button type="button" role="radio" class="pr-member${m.id === MEMBER ? ' on' : ''}" aria-checked="${m.id === MEMBER}" data-member="${escapeHtml(m.id)}">${escapeHtml(m.name)}</button>`).join('');
 }
@@ -485,7 +517,7 @@ async function speakInChat(text, row) {
 let suggestKeys = [];
 function setSuggestions(keys) {
   suggestKeys = keys;
-  $('#suggest').innerHTML = keys.map(k => k.startsWith('act.')
+  $('#suggest').innerHTML = keys.map(k => (k.startsWith('act.') || (k.startsWith('probe.') && k !== 'probe.nothing'))
     ? `<button type="button" class="chip-btn act" data-act="${k}" dir="auto">${escapeHtml(t(k))}</button>`
     : `<button type="button" class="chip-btn" dir="auto">${escapeHtml(t(k))}</button>`).join('');
 }
@@ -495,6 +527,7 @@ function chatAction(k) {
   if (k === 'act.home') { Speech.cancel(); setSuggestions([]); goTab('home'); return; }
   if (k === 'act.promises') { Speech.cancel(); goTab('promises'); return; }
   if (k === 'act.family') { Speech.cancel(); goTab('family'); return; }
+  if (k.startsWith('probe.')) { const base = String(lastMessage || '').trim().replace(/[.!?]*$/, '.'); ask(`${base} ${t(k + 'Msg')}`, {}); return; }
   const prompt = { 'act.paste': 'chat.askPaste', 'act.more': 'chat.askMore', 'act.another': 'chat.askAnother' }[k];
   if (prompt) { addMine(t(k)); const text = t(prompt); const row = addYumma(text); setSuggestions(['act.home']); input.placeholder = t(k === 'act.more' ? 'chat.phMore' : 'chat.phPaste'); input.focus(); speakInChat(text, row); }
 }
@@ -505,6 +538,7 @@ const SMALL_TALK = [
   [/^(ok(ay)?|k|alright|all right|fine|got it|understood|sure|noted|cool|great|good|perfect|done|yes|yeah|yep|no|nope|حسنا|حسناً|تمام|طيب|نعم|لا|اوكي|أوكي)[\s.!]*$/i, 'chat.ack'],
   [/^(thank(s| you)( so much| very much)?|thx|ty|many thanks|thank you yumma|thanks yumma|شكرا|شكراً|شكرا لك|مشكورة|يعطيك العافية)[\s.!]*$/i, 'chat.thanks'],
   [/^(hi|hello|hey|salam|salaam|as-?salaam?u? ?alaykum|good (morning|afternoon|evening)|مرحبا|السلام عليكم|أهلا|اهلا|صباح الخير|مساء الخير)[\s.!,]*(yumma)?[\s.!]*$/i, 'chat.hello'],
+  [/^(no,? nothing like that|nothing like that|no,? they didn'?t|لا،? لا شيء من هذا)[\s.!]*$/i, 'chat.noneLike'],
   [/^(bye|goodbye|see you|that'?s all|nothing else|no more|مع السلامة|باي|لا شيء)[\s.!]*$/i, 'chat.bye'],
   [/^(help|what can you do|who are you|what is yumma|ساعديني|من أنت|ماذا تفعلين)[\s.?!]*$/i, 'chat.help']
 ];
@@ -513,7 +547,9 @@ function smallTalk(message) {
   for (const [re, key] of SMALL_TALK) if (re.test(m)) return key;
   return null;
 }
-const SMALL_TALK_NEXT = { 'chat.ack': ['act.more', 'act.another', 'act.home'], 'chat.thanks': ['act.another', 'act.home'], 'chat.hello': ['act.paste', 'act.promises', 'act.home'], 'chat.bye': ['act.home'], 'chat.help': ['act.paste', 'act.promises', 'act.family', 'act.home'] };
+const SMALL_TALK_NEXT = { 'chat.ack': ['act.more', 'act.another', 'act.home'], 'chat.thanks': ['act.another', 'act.home'], 'chat.hello': ['act.paste', 'act.promises', 'act.home'], 'chat.bye': ['act.home'], 'chat.noneLike': ['act.another', 'act.home'], 'chat.help': ['act.paste', 'act.promises', 'act.family', 'act.home'] };
+const REPORTS_SENDER = /\b(came from|it'?s from|it is from|sent by|from my|they said|someone (called|messaged|texted)|called me|messaged me|texted me|got a (call|message|text|whatsapp|email))\b|\b(bank|police|courier|delivery|etisalat|e&|du|aramex|dewa|rta|government|ministry|uae ?pass)\b|البنك|الشرطة|رسالة من/i;
+const IS_QUESTION = /\?\s*$|^(what|how|why|when|where|who|which|can|could|would|should|is|are|do|does|did|explain|tell me|help)\b|^(ما|كيف|لماذا|هل|متى|أين|من)\b/i;
 async function reply(key, next) {
   const text = t(key); const row = addYumma(text); setSuggestions(next); await speakInChat(text, row);
 }
@@ -548,7 +584,12 @@ async function ask(message, { forwarded = false, from = '' } = {}) {
   if (p.conversation) p.conversation.explanation = named(p.conversation.explanation);
   Hood.show(p);
   const unclear = p.assessment?.request?.needsClarification || /may not have enough detail/.test(p.assessment?.response || '');
-  if (unclear && !p.isFollowUp && (p.assessment?.risk?.level || 'LOW') === 'LOW') { await reply('chat.unclear', ['act.paste', 'act.more', 'act.home']); return; }
+  const fromModel = p.conversation?.source === 'bounded_model_suggestion';
+  const lowRisk = (p.assessment?.risk?.level || 'LOW') === 'LOW';
+  if (!fromModel && unclear && !p.isFollowUp && lowRisk) { await reply('chat.unclear', ['act.paste', 'act.more', 'act.home']); return; }
+  // Without a language model, Yumma still keeps the conversation going: she asks what the sender wanted.
+  if (!fromModel && !p.isFollowUp && lowRisk && !forwarded && message.length < 160 && REPORTS_SENDER.test(message)) { await reply('chat.probe', ['probe.code', 'probe.money', 'probe.link', 'probe.nothing']); return; }
+  if (!fromModel && !p.isFollowUp && lowRisk && !forwarded && message.length < 200 && !IS_QUESTION.test(message)) { await reply('chat.lowRisk', ['act.more', 'act.another', 'act.home']); return; }
   const a = p.assessment; const posture = a.protectionPlan?.posture || 'INFORMATIONAL';
   const pressured = !p.isFollowUp && (posture === 'PAUSE_AND_PROTECT' || posture === 'VERIFY');
   if (!p.isFollowUp) countCheck();
@@ -788,7 +829,7 @@ async function loadPresets() {
   let scenarios = [];
   try { scenarios = (await (await fetch('/api/demo/scenarios')).json()).scenarios || []; } catch {}
   const list = [...scenarios.map(s => ({ id: s.id, title: s.title })), { id: 'approve-in-app', title: PRESET_TEXT['approve-in-app'].title }, { id: 'arabic-code', title: PRESET_TEXT['arabic-code'].title }];
-  $('#presets').innerHTML = list.filter(s => PRESET_TEXT[s.id]).map(s => { const t = PRESET_TEXT[s.id]; return `<button type="button" class="preset" data-preset="${escapeHtml(s.id)}"><b>${escapeHtml(s.title)}</b><small dir="auto">${escapeHtml(t.text.slice(0, 70))}…</small><em>${t.ask ? escapeHtml(ownerName()) + ' asks Yumma' : 'Arrives on the phone'}</em></button>`; }).join('');
+  $('#presets').innerHTML = list.filter(s => PRESET_TEXT[s.id]).map(s => { const t = PRESET_TEXT[s.id]; return `<button type="button" class="preset" data-preset="${escapeHtml(s.id)}"><b>${escapeHtml(s.title)}</b><small dir="auto">${escapeHtml(t.text.slice(0, 70))}…</small><em>${t.ask ? 'You ask Yumma' : 'Arrives on the phone'}</em></button>`; }).join('');
 }
 function closeHoodOnMobile() { if (matchMedia('(max-width: 899px)').matches) $('#hood').classList.remove('open'); }
 $('#presets').addEventListener('click', e => {

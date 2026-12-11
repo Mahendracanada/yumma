@@ -55,3 +55,17 @@ test('allows calm verification guidance', () => {
   const result = validateModelSuggestion({ explanation: 'Pause and contact your bank using the number on your card.' });
   assert.equal(result.explanation, 'Pause and contact your bank using the number on your card.');
 });
+
+test('Claude can be the conversational voice, inside the same boundary', async () => {
+  const { createExplanationAdapter } = require('../src/model-adapter');
+  let sent = null;
+  const fetchImpl = async (url, opts) => { sent = { url, body: JSON.parse(opts.body) }; return { ok: true, json: async () => ({ content: [{ type: 'text', text: 'Thank you for telling me. Did they ask you for a code or money?' }] }) }; };
+  const a = createExplanationAdapter({ ANTHROPIC_API_KEY: 'test-key' }, fetchImpl);
+  assert.match(a.provider, /^anthropic:/);
+  const r = await a.explain({ message: 'it came from my bank', risk: { level: 'LOW', score: 5, reasons: [] }, policy: { decision: 'ALLOW_INFORMATIONAL_GUIDANCE_ONLY', actionBlocked: false }, context: {}, response: 'x' });
+  assert.equal(r.status, 'suggestion_only');
+  assert.match(sent.url, /api\.anthropic\.com/);
+  assert.match(sent.body.system, /untrusted data/i);
+  const none = createExplanationAdapter({}, fetchImpl);
+  assert.equal(none.provider, 'none');
+});
