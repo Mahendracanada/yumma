@@ -26,11 +26,12 @@
       <figure class="story-fig"><img class="story-portrait" src="/yumma-portrait.jpg" alt="Yumma, the AI agent, shown as a woman in an emerald headscarf"><figcaption><b>Yumma</b>, the AI agent that looks after Salma</figcaption></figure>
       <p class="eyebrow">WHAT YOU WILL SEE</p>
       <ol class="story-steps">
-        <li><span>1</span><div><b>Salma makes a promise</b>while she is calm.</div></li>
-        <li><span>2</span><div><b>She sets a family question</b>only her family can answer.</div></li>
-        <li><span>3</span><div><b>The scam message arrives</b>on her phone.</div></li>
-        <li><span>4</span><div><b>Yumma steps in</b>with a pause and Salma’s own promise.</div></li>
-        <li><span>5</span><div><b>Salma decides</b>and the money stays with her.</div></li>
+        <li><span>1</span><div><b>Salma switches Yumma on</b>with UAE PASS or Face ID, and picks her channels.</div></li>
+        <li><span>2</span><div><b>She makes her promises</b>while she is calm.</div></li>
+        <li><span>3</span><div><b>She sets a family question</b>only her family can answer.</div></li>
+        <li><span>4</span><div><b>The scam message arrives</b>on her phone.</div></li>
+        <li><span>5</span><div><b>Yumma steps in</b>with a pause and Salma’s own promise.</div></li>
+        <li><span>6</span><div><b>Salma decides</b>and the money stays with her.</div></li>
       </ol>
     </div>
   </div>
@@ -46,8 +47,8 @@
     <h1>She remembers your promise. <em>You stay in control.</em></h1>
     <p class="lede">Yumma protects a family the way a mother does. She notices pressure, plays back the promise you made while calm, in your own voice, and asks the question a cloned voice cannot answer.</p>
     <ol class="howto">
-      <li><span>1</span><div><b>A message arrives</b> on Salma’s phone.</div></li>
-      <li><span>2</span><div><b>Tap “Check with Yumma”.</b> She appears and speaks.</div></li>
+      <li><span>1</span><div><b>Switch Yumma on</b> on Salma’s phone: sign on, pick channels, Activate.</div></li>
+      <li><span>2</span><div><b>A message arrives.</b> Tap “Check with Yumma”; she appears and speaks.</div></li>
       <li><span>3</span><div><b>Answer the family question</b> the way the caller would.</div></li>
     </ol>
     <p class="sound"><span data-icon="speaker"></span>Sound on: Yumma speaks.</p>
@@ -57,18 +58,60 @@
   </section>
 
   <section class="tour" id="tour" aria-labelledby="tourTitle" hidden>
-    <ol class="tour-dots" id="tourDots" aria-hidden="true"><li></li><li></li><li></li><li></li><li></li></ol>
-    <p class="eyebrow" id="tourCount">STEP 1 OF 5</p>
-    <h2 id="tourTitle">While calm, Salma makes a promise</h2>
+    <ol class="tour-dots" id="tourDots" aria-hidden="true"><li></li><li></li><li></li><li></li><li></li><li></li></ol>
+    <p class="eyebrow" id="tourCount">STEP 1 OF 6</p>
+    <h2 id="tourTitle">Salma switches Yumma on</h2>
     <div class="tour-body" id="tourBody" aria-live="polite"></div>
     <p class="tour-look" id="tourLook"><span data-icon="phone"></span><span id="tourLookText"></span></p>
-    <div class="tour-actions"><button class="primary" id="tourAction" type="button">Save Salma’s promise</button><button class="secondary" id="tourBack" type="button">Back</button></div>
+    <div class="tour-actions"><button class="primary" id="tourAction" type="button">Set up Salma’s phone</button><button class="secondary" id="tourBack" type="button">Back</button></div>
     <button class="linkish" id="tourExit" type="button">Leave the walk-through</button>
   </section>
 
   <section class="phone-wrap" aria-label="The Yumma app on Salma’s phone">
     <div class="phone" id="phone">
       <div class="statusbar"><span id="clock">9:41</span><span class="island" aria-hidden="true"></span><span class="sb-icons" data-icon="status"></span></div>
+
+      <section class="onboard" id="onboard" aria-label="Set up Yumma" hidden>
+        <div class="ob-pane" data-ob="sign">
+          <div class="ob-hero"><img src="/yumma-portrait.jpg" alt=""></div>
+          <p class="eyebrow" data-i18n="ob.eyebrow">YUMMA · YOUR PERSONAL AI AGENT</p>
+          <h2 data-i18n="ob.signTitle">Welcome to Yumma</h2>
+          <p class="ob-lede" data-i18n="ob.signLede">Sign on to switch on your protection.</p>
+          <button class="primary wide" type="button" data-ob-go="new" data-i18n="ob.new">I’m new: create my Yumma</button>
+          <button class="secondary wide" type="button" data-ob-go="returning" data-i18n="ob.returning">I’ve used Yumma before</button>
+        </div>
+        <div class="ob-pane" data-ob="verify" hidden>
+          <p class="eyebrow" id="obVerifyEyebrow" data-i18n="ob.newEyebrow">NEW USER</p>
+          <h2 id="obVerifyTitle" data-i18n="ob.verifyTitle">Confirm it’s you</h2>
+          <label class="fld" for="obName" id="obNameLabel" data-i18n="ob.nameLabel">Your first name</label>
+          <input id="obName" type="text" maxlength="40" dir="auto" value="Salma" autocomplete="given-name">
+          <button class="ob-method" type="button" data-ob-method="uaepass"><span class="ob-mark">UAE<br>PASS</span><span><b data-i18n="ob.uaepass">Continue with UAE PASS</b><small data-i18n="ob.uaepassSub">Your digital identity. Yumma receives only your name.</small></span></button>
+          <button class="ob-method" type="button" data-ob-method="biometric"><span class="ob-mark bio" data-icon="finger"></span><span><b data-i18n="ob.bio">Face ID or fingerprint</b><small data-i18n="ob.bioSub">Your phone’s own lock. It never leaves the phone.</small></span></button>
+          <button class="linkish" type="button" data-ob-go="sign" data-i18n="ob.back">Back</button>
+        </div>
+        <div class="ob-pane ob-center" data-ob="checking" hidden>
+          <div class="ob-scan" id="obScan"><span data-icon="finger"></span></div>
+          <h2 id="obCheckTitle">…</h2>
+          <p class="ob-lede" id="obCheckText"></p>
+          <p class="ob-demo" data-i18n="ob.demoNote">Demo: on Salma’s phone this opens UAE PASS or the phone’s own Face ID or fingerprint. This judge link only shows the step; nothing is read from or stored on your device.</p>
+        </div>
+        <div class="ob-pane" data-ob="welcome" hidden>
+          <div class="ob-hero sm"><img src="/yumma-portrait.jpg" alt=""></div>
+          <h2 id="obWelcomeTitle">Welcome, Salma</h2>
+          <p class="ob-lede" data-i18n="ob.welcomeLede">I am Yumma, your personal AI agent. I protect you from scams that arrive on any channel.</p>
+          <p class="fld" id="obChLabel" data-i18n="ob.chLabel">Channels I watch for you</p>
+          <button class="ob-select" id="obChBtn" type="button" aria-expanded="false" aria-controls="obChList" aria-describedby="obChLabel"><span id="obChSummary">All channels</span><i aria-hidden="true">▾</i></button>
+          <div class="ob-list" id="obChList" hidden></div>
+          <p class="ob-demo" data-i18n="ob.chNote">On Android, Yumma reads the notification text from these apps, never your bank app or passwords. On iPhone, share any message to Yumma.</p>
+          <button class="primary wide ob-activate" id="obActivate" type="button" data-i18n="ob.activate">Activate Yumma</button>
+        </div>
+        <div class="ob-pane ob-center" data-ob="hello" hidden>
+          <div class="ob-hero lg" id="obHelloHolo"><img src="/yumma-portrait.jpg" alt=""></div>
+          <p class="eyebrow ok" data-i18n="ob.activeEyebrow">YUMMA IS ON</p>
+          <p class="ob-hello" id="obHello" dir="auto"></p>
+          <button class="primary wide" id="obStart" type="button" data-i18n="ob.start">Go to my home screen</button>
+        </div>
+      </section>
 
       <div class="app-header">
         <button class="hdr-avatar" id="hdrAvatar" type="button" aria-label="Hear Yumma" data-i18n-aria="aria.hearYumma"><img src="/yumma-portrait.jpg" alt=""></button>
@@ -89,7 +132,7 @@
           <div class="status-cards">
             <button class="scard" type="button" data-go="promises"><span class="medal sm" data-icon="mic"></span><span class="sc-body"><b data-i18n="home.promises">Your promise</b><small id="homePromise" dir="auto">Loading…</small></span><span class="sc-state" id="homePromiseState">…</span></button>
             <button class="scard" type="button" data-go="family"><span class="medal sm" data-icon="family"></span><span class="sc-body"><b data-i18n="home.family">Family question</b><small id="homeFamily" dir="auto">Loading…</small></span><span class="sc-state" id="homeFamilyState">…</span></button>
-            <button class="scard" type="button" id="deviceCard" hidden><span class="medal sm" data-icon="phone"></span><span class="sc-body"><b data-i18n="home.device">Protection on this phone</b><small id="deviceText">Checking WhatsApp, Messages and Gmail</small></span><span class="sc-state ok" id="deviceState">On</span></button>
+            <button class="scard" type="button" id="deviceCard" hidden><span class="medal sm" data-icon="phone"></span><span class="sc-body"><b data-i18n="home.device">Protection on this phone</b><small id="deviceText">Watching your channels</small></span><span class="sc-state ok" id="deviceState">On</span></button>
             <div class="scard"><span class="medal sm" data-icon="shield"></span><span class="sc-body"><b data-i18n="home.checked">Messages checked</b><small id="homeChecks">None yet today</small></span></div>
           </div>
           <button class="primary wide" type="button" data-go="chat" data-i18n="home.talk">Talk to Yumma</button>

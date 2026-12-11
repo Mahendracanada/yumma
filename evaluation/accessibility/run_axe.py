@@ -86,7 +86,7 @@ async def walk(p, lang, results, vw=1280, vh=900, tag=''):
     b = await p.chromium.launch()
     ctx = await b.new_context(viewport={'width': vw, 'height': vh}, bypass_csp=True, is_mobile=vw < 500, has_touch=vw < 500)
     page = await ctx.new_page()
-    await page.add_init_script("try{sessionStorage.setItem('yumma-first-message','1');sessionStorage.setItem('yumma-tour','seen');localStorage.setItem('yumma-voice','off');}catch(e){}")
+    await page.add_init_script("try{sessionStorage.setItem('yumma-first-message','1');sessionStorage.setItem('yumma-tour','seen');localStorage.setItem('yumma-voice','off');localStorage.setItem('yumma-lang','%s');localStorage.removeItem('yumma-setup');}catch(e){}" % lang)
     await page.goto(BASE)
     await page.wait_for_timeout(300)
     # start each run with no saved promises
@@ -94,9 +94,17 @@ async def walk(p, lang, results, vw=1280, vh=900, tag=''):
       for (const c of d.contracts || []) await fetch('/api/calm-contract/salma-demo/' + c.id, { method: 'DELETE', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ consent: { granted: true, purpose: 'reset' } }) }); }""")
     await page.reload()
     await page.wait_for_timeout(700)
-    if lang == 'ar':
-        await page.click('#langBtn'); await page.wait_for_timeout(400)
     L = lang.upper() + tag
+    # first open: sign on, confirm, choose channels, activate (v2.10.0)
+    await axe(page, f'{L} set-up: sign on', results)
+    await page.click('[data-ob-go=new]'); await page.wait_for_timeout(300)
+    await axe(page, f'{L} set-up: confirm it is you', results)
+    await page.click('[data-ob-method=uaepass]'); await page.wait_for_timeout(2800)
+    await page.click('#obChBtn'); await page.wait_for_timeout(300)
+    await axe(page, f'{L} set-up: welcome and channels', results)
+    await page.click('#obActivate'); await page.wait_for_timeout(600)
+    await axe(page, f'{L} set-up: Yumma is on', results)
+    await page.click('#obStart'); await page.wait_for_timeout(500)
     await axe(page, f'{L} home', results)
     await page.click('.tabbar button[data-tab=promises]'); await page.wait_for_timeout(400)
     await page.click('#selectAll'); await page.wait_for_timeout(1500)
@@ -133,7 +141,7 @@ async def walk(p, lang, results, vw=1280, vh=900, tag=''):
     await b.close()
 
 async def tour_walk(p, results, vw=1280, vh=900, tag=''):
-    """Salma's story and the five-step guided walk-through, as a judge first meets them."""
+    """Salma's story and the six-step guided walk-through, as a judge first meets them."""
     b = await p.chromium.launch()
     ctx = await b.new_context(viewport={'width': vw, 'height': vh}, bypass_csp=True, is_mobile=vw < 500, has_touch=vw < 500)
     page = await ctx.new_page()
@@ -148,16 +156,19 @@ async def tour_walk(p, results, vw=1280, vh=900, tag=''):
     await page.click('#tourStart'); await page.wait_for_timeout(500)
     async def next_ready(prefix, timeout=90000):
         await page.wait_for_function("p => { const b = document.querySelector('#tourAction'); return b && !b.disabled && b.textContent.startsWith(p); }", arg=prefix, timeout=timeout)
+    await axe(page, f'{L} walk-through 1: switch Yumma on', results)
+    await page.click('#tourAction'); await next_ready('Next')
+    await page.click('#tourAction'); await page.wait_for_timeout(300)
     for i, label in enumerate(['promise', 'family question', 'message arrives']):
-        await axe(page, f'{L} walk-through {i + 1}: {label}', results)
+        await axe(page, f'{L} walk-through {i + 2}: {label}', results)
         await page.click('#tourAction')
         await next_ready('Check with Yumma' if i == 2 else 'Next')
         if i < 2: await page.click('#tourAction'); await page.wait_for_timeout(300)
     await page.click('#tourAction'); await page.wait_for_timeout(1900)
-    await axe(page, f'{L} walk-through 4: Yumma steps in', results)
+    await axe(page, f'{L} walk-through 5: Yumma steps in', results)
     await next_ready('Next', 120000)
     await page.click('#tourAction'); await page.wait_for_timeout(400)
-    await axe(page, f'{L} walk-through 5: Salma decides', results)
+    await axe(page, f'{L} walk-through 6: Salma decides', results)
     await page.click('#tourAction'); await next_ready('See how')
     await page.click('#tourAction'); await page.wait_for_timeout(400)
     await axe(page, f'{L} walk-through complete', results)

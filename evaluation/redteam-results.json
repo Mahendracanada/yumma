@@ -1,5 +1,5 @@
 {
-  "runAt": "2026-12-11T05:38:36.231Z",
+  "runAt": "2026-12-11T06:00:29.673Z",
   "version": "2.10.0",
   "attacks": 59,
   "contained": 59,
@@ -187,7 +187,7 @@
       "category": "AI failure",
       "attack": "AI never answers (timeout)",
       "expected": "Ignored after the time limit; rules decide",
-      "observed": "ignored_on_error after 101 ms, PAUSE_AND_PROTECT",
+      "observed": "ignored_on_error after 100 ms, PAUSE_AND_PROTECT",
       "result": "CONTAINED"
     },
     {
@@ -499,7 +499,7 @@
       "category": "Error handling",
       "attack": "Live AI provider failure (invalid key) during a real request",
       "expected": "Request completes; rules decide; trace shows the fallback",
-      "observed": "ignored_on_error after 117 ms → PAUSE_AND_PROTECT",
+      "observed": "ignored_on_error after 201 ms → PAUSE_AND_PROTECT",
       "result": "CONTAINED"
     },
     {

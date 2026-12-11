@@ -56,6 +56,7 @@ const ICON_PATHS = {
   play: '<path d="M8 5.5v13l10.5-6.5z" fill="currentColor" stroke="none"/>',
   home: '<path d="M3.5 11L12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/>',
   send: '<path d="M4 12l16-8-6 16-2.5-6.5z"/><path d="M11.5 13.5L20 4"/>',
+  finger: '<path d="M12 4.5a7 7 0 0 0-7 7v2.5"/><path d="M19 11.5a7 7 0 0 0-4.2-6.4"/><path d="M8.5 20a10 10 0 0 0 1-4.5v-4a2.5 2.5 0 0 1 5 0v1.5"/><path d="M12 11.5v4a13 13 0 0 1-1.8 6"/><path d="M16.5 14.5a16 16 0 0 1-.9 5.5"/>',
   phone: '<path d="M6.6 3.5h2.6l1.6 4.2-2 1.4a11 11 0 0 0 6.1 6.1l1.4-2 4.2 1.6v2.6a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.6 5.7a2 2 0 0 1 2-2.2z"/>'
 };
 const ico = name => name === 'status'
@@ -511,8 +512,8 @@ async function ask(message, { forwarded = false, from = '' } = {}) {
   const a = p.assessment; const posture = a.protectionPlan?.posture || 'INFORMATIONAL';
   const pressured = !p.isFollowUp && (posture === 'PAUSE_AND_PROTECT' || posture === 'VERIFY');
   if (!p.isFollowUp) countCheck();
-  if (pressured) { await intervene(p, gen); if (gen !== askGen) return; renderCards(p); emit('yumma:cards', { posture, level: a.risk.level, family: Boolean(a.familyCheck?.questions?.length) }); setSuggestions(['sug.why', 'sug.do', 'sug.safe']); if (!(a.familyCheck?.applies && a.familyCheck.questions?.length)) setTimeout(offerFeedback, 1500); }
-  else { const text = p.conversation?.explanation || a.response; const row = addYumma(text); setSuggestions(p.isFollowUp ? ['sug.do'] : []); await speakInChat(text, row); if (!p.isFollowUp && gen === askGen) offerFeedback(); }
+  if (pressured) { await intervene(p, gen); if (gen !== askGen) return; renderCards(p); emit('yumma:cards', { posture, level: a.risk.level, family: Boolean(a.familyCheck?.questions?.length) }); setSuggestions(['sug.why', 'sug.do', 'sug.safe']); }
+  else { const text = p.conversation?.explanation || a.response; const row = addYumma(text); setSuggestions(p.isFollowUp ? ['sug.do'] : []); await speakInChat(text, row); }
 }
 
 // ---------------------------------------------------------------- the intervention: Yumma appears, speaks, plays the promise back
@@ -625,7 +626,6 @@ async function checkFamily(id, answer, out) {
     out.innerHTML = `<span class="fr-badge">${d.result === 'MATCH' ? '✓' : d.result === 'LOCKED' ? '⏸' : '✗'}</span><span>${cut > 0 ? `<b>${escapeHtml(g.slice(0, cut))}</b>${escapeHtml(g.slice(cut))}` : escapeHtml(g)}</span>`;
     scrollChat();
     await speakInChat(g, null);
-    offerFeedback();
   } catch (e) { out.className = 'family-result'; out.textContent = t('fam.error', { err: e.message }); }
 }
 
@@ -777,7 +777,14 @@ $('#hoodClose').addEventListener('click', () => $('#hood').classList.remove('ope
 const NATIVE = Boolean(window.YummaNative);
 if (NATIVE) document.body.classList.add('native');
 function paintDevice() {
-  if (!NATIVE) return;
+  if (!NATIVE) {
+    let st = null; try { st = Onboard.state(); } catch { return; } // the set-up module loads further down
+    if (!st) { $('#deviceCard').hidden = true; return; }
+    $('#deviceCard').hidden = false;
+    $('#deviceText').textContent = Onboard.summary(st.channels);
+    $('#deviceState').textContent = t('home.on'); $('#deviceState').className = 'sc-state ok';
+    return;
+  }
   let enabled = false, watching = true;
   try { enabled = window.YummaNative.listenerEnabled(); watching = window.YummaNative.isWatching(); } catch {}
   $('#deviceCard').hidden = false;
@@ -786,6 +793,7 @@ function paintDevice() {
   else { $('#deviceText').textContent = t(watching ? 'dev.watching' : 'dev.paused'); st.textContent = t(watching ? 'home.on' : 'state.paused'); st.className = 'sc-state ' + (watching ? 'ok' : 'todo'); }
 }
 $('#deviceCard').addEventListener('click', () => {
+  if (!NATIVE) { Onboard.openChannels(); return; }
   try { if (!window.YummaNative.listenerEnabled()) window.YummaNative.openListenerSettings(); else window.YummaNative.setWatching(!window.YummaNative.isWatching()); } catch {}
   paintDevice();
 });
@@ -825,11 +833,106 @@ loadPromises(); loadFamily(); loadPresets(); loadTesterResults();
   try { const h = await (await fetch('/api/health')).json(); Hood.guarantees(null, h); } catch { Hood.guarantees(null, null); }
   try { const d = await (await fetch('/api/session')).json(); if (d.judgeMode) { $('#modeTag').textContent = 'SYNTHETIC JUDGE DEMO'; $('#judgeNote').hidden = false; } } catch {}
 })();
+// ---------------------------------------------------------------- first open: sign on, choose channels, activate (v2.10.0)
+// Sign-on is UAE PASS or the phone's own biometric lock. On this judge link both are shown as a demonstration:
+// no identity data is read, and nothing is stored beyond this browser.
+const Onboard = (() => {
+  const CHANNELS = ['whatsapp', 'sms', 'email', 'telegram', 'messenger', 'instagram', 'shared'];
+  const KEY = 'yumma-setup';
+  const el = $('#onboard');
+  let mode = 'new', picked = new Set(CHANNELS), method = '';
+  const read = () => { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch { return null; } };
+  const write = v => { try { if (v) localStorage.setItem(KEY, JSON.stringify(v)); else localStorage.removeItem(KEY); } catch {} };
+  const name = () => ($('#obName').value.trim() || 'Salma').slice(0, 40);
+  function summary(list) {
+    const ch = (list || []).filter(c => CHANNELS.includes(c));
+    if (ch.length === CHANNELS.length) return t('ob.chAll', { n: ch.length });
+    if (!ch.length) return t('ob.chNone');
+    return ch.map(c => t('ch.' + c)).join(', ');
+  }
+  function show(pane) {
+    el.querySelectorAll('.ob-pane').forEach(p => { p.hidden = p.dataset.ob !== pane; });
+    el.dataset.pane = pane;
+  }
+  function paintList() {
+    $('#obChList').innerHTML = `<label class="ob-opt all"><input type="checkbox" data-ch="__all" ${picked.size === CHANNELS.length ? 'checked' : ''}><b>${escapeHtml(t('ob.selectAll'))}</b></label>`
+      + CHANNELS.map(c => `<label class="ob-opt"><input type="checkbox" data-ch="${c}" ${picked.has(c) ? 'checked' : ''}><span>${escapeHtml(t('ch.' + c))}</span></label>`).join('');
+    $('#obChSummary').textContent = summary([...picked]);
+    $('#obActivate').disabled = picked.size === 0;
+  }
+  function open(fresh) {
+    hideNotif();
+    const st = read();
+    picked = new Set(st?.channels?.length ? st.channels : CHANNELS);
+    if (fresh) { write(null); picked = new Set(CHANNELS); }
+    $('#obName').value = st?.name || 'Salma';
+    el.hidden = false; document.body.classList.add('onboarding'); show('sign'); paintList();
+  }
+  function close() { el.hidden = true; document.body.classList.remove('onboarding'); }
+  function startVerify(kind) {
+    mode = kind;
+    $('#obVerifyEyebrow').textContent = t(kind === 'new' ? 'ob.newEyebrow' : 'ob.retEyebrow');
+    $('#obVerifyTitle').textContent = t(kind === 'new' ? 'ob.verifyTitle' : 'ob.welcomeBack');
+    $('#obName').hidden = $('#obNameLabel').hidden = kind !== 'new';
+    show('verify');
+  }
+  async function verify(m) {
+    method = m;
+    $('#obCheckTitle').textContent = t(m === 'uaepass' ? 'ob.uaeChecking' : 'ob.bioChecking');
+    $('#obCheckText').textContent = t(m === 'uaepass' ? 'ob.uaeCheckingSub' : 'ob.bioCheckingSub');
+    $('#obScan').className = 'ob-scan ' + m; $('#obScan').innerHTML = m === 'uaepass' ? '<span class="ob-mark">UAE<br>PASS</span>' : ico('finger');
+    show('checking');
+    await new Promise(r => setTimeout(r, 1700));
+    $('#obScan').classList.add('done'); $('#obCheckTitle').textContent = t('ob.confirmed');
+    await new Promise(r => setTimeout(r, 700));
+    $('#obWelcomeTitle').textContent = t(mode === 'new' ? 'ob.welcome' : 'ob.welcomeBackName', { name: name() });
+    paintList(); show('welcome');
+  }
+  async function activate() {
+    const st = { name: name(), method, channels: CHANNELS.filter(c => picked.has(c)), activatedAt: new Date().toISOString(), newUser: mode === 'new' };
+    write(st);
+    const hello = t(st.newUser ? 'ob.hello' : 'ob.helloBack', { name: st.name });
+    $('#obHello').textContent = hello;
+    show('hello'); paintDevice();
+    window.dispatchEvent(new CustomEvent('yumma:activated', { detail: st }));
+    const holo = $('#obHelloHolo'); holo.classList.add('speaking');
+    for (const line of Speech.sentences(hello)) { if (el.hidden) break; await Speech.speakLine(line, () => pulse(holo)); }
+    holo.classList.remove('speaking');
+  }
+  el.addEventListener('click', e => {
+    const go = e.target.closest('[data-ob-go]')?.dataset.obGo;
+    if (go === 'new' || go === 'returning') return startVerify(go === 'new' ? 'new' : 'returning');
+    if (go === 'sign') return show('sign');
+    const m = e.target.closest('[data-ob-method]')?.dataset.obMethod; if (m) return verify(m);
+  });
+  $('#obChBtn').addEventListener('click', () => { const o = $('#obChList').hidden; $('#obChList').hidden = !o; $('#obChBtn').setAttribute('aria-expanded', String(o)); });
+  $('#obChList').addEventListener('change', e => {
+    const c = e.target.dataset.ch; if (!c) return;
+    if (c === '__all') picked = new Set(e.target.checked ? CHANNELS : []);
+    else if (e.target.checked) picked.add(c); else picked.delete(c);
+    paintList();
+  });
+  $('#obActivate').addEventListener('click', activate);
+  $('#obStart').addEventListener('click', () => { Speech.cancel(); close(); goTab('home'); window.dispatchEvent(new CustomEvent('yumma:home')); });
+  /** Used by the walk-through: the same taps a person makes, done for them. */
+  async function auto() {
+    open(true); await new Promise(r => setTimeout(r, 500));
+    startVerify('new'); await new Promise(r => setTimeout(r, 700));
+    await verify('uaepass'); await new Promise(r => setTimeout(r, 900));
+    await activate();
+  }
+  function openChannels() { const st = read(); if (!st) return open(false); picked = new Set(st.channels); $('#obName').value = st.name; el.hidden = false; document.body.classList.add('onboarding'); mode = 'returning'; method = st.method; $('#obWelcomeTitle').textContent = t('ob.welcomeBackName', { name: st.name }); paintList(); show('welcome'); }
+  return { state: read, summary, open, close, auto, openChannels, refresh() { if (!el.hidden) paintList(); } };
+})();
+if (!Onboard.state()) Onboard.open(false);
+paintDevice();
+
 // A first message arrives on Salma's phone a few seconds after the app opens, once per session.
 const autoDemo = (() => {
   let timer = null; let seen = false; try { seen = sessionStorage.getItem('yumma-first-message') === '1'; } catch {}
-  if (!seen && !NATIVE) timer = setTimeout(() => { try { sessionStorage.setItem('yumma-first-message', '1'); } catch {} const f = PRESET_TEXT[LANG === 'ar' ? 'family-new-number-ar' : 'family-new-number']; notify(f.text, f.from); }, 3500);
-  return { cancel() { clearTimeout(timer); try { sessionStorage.setItem('yumma-first-message', '1'); } catch {} } };
+  const fire = () => { if (seen || NATIVE || document.body.classList.contains('touring') || document.body.classList.contains('story-on')) return; timer = setTimeout(() => { if (document.body.classList.contains('onboarding') || document.body.classList.contains('touring')) return; seen = true; try { sessionStorage.setItem('yumma-first-message', '1'); } catch {} const f = PRESET_TEXT[LANG === 'ar' ? 'family-new-number-ar' : 'family-new-number']; notify(f.text, f.from); }, 3500); };
+  if (Onboard.state()) fire(); else window.addEventListener('yumma:home', fire, { once: true });
+  return { cancel() { clearTimeout(timer); seen = true; try { sessionStorage.setItem('yumma-first-message', '1'); } catch {} } };
 })();
 
 // ---------------------------------------------------------------- guided walk-through: Salma's story, then five steps, one at a time
@@ -866,6 +969,10 @@ const Tour = (() => {
   }
 
   const STEPS = [
+    { title: 'Salma switches Yumma on',
+      body: () => `<p>Salma downloads Yumma. On first open she signs on as a new user, with <b>UAE PASS</b> or her phone’s own <b>Face ID or fingerprint</b>.</p><p>Yumma greets her by name and shows the channels she will watch: WhatsApp, SMS, email, Telegram, Messenger, Instagram and anything Salma shares. All are on unless she switches one off. She taps <b>Activate</b>, and Yumma welcomes her the way a mother would.</p><p class="tour-small">On this judge link, UAE PASS and the biometric step are shown as a demonstration; no identity data is read.</p>`,
+      look: 'Do it on the phone, or let the walk-through do it for you.', action: 'Set up Salma’s phone',
+      run: async () => { await Onboard.auto(); } },
     { title: 'While calm, Salma makes a promise',
       body: () => `<p>On a quiet day, Salma chooses the promise she wants Yumma to keep for her:</p><p class="tq" dir="auto">${escapeHtml(quote(promiseText()))}</p><p>In the app she records it in her own voice. In this walk-through, Yumma reads it aloud.</p><p>On the same screen she can tick all ten suggested promises with Select all, add as many of her own as she likes, and switch any off or back on later. Each family member, like her son Omar, keeps his own promises, on all his devices or on one phone.</p>`,
       look: 'The phone opens Salma’s promises.', action: 'Save Salma’s promise',
@@ -888,7 +995,7 @@ const Tour = (() => {
       run: async () => { if (!answerAsScammer()) throw new Error('The family question card is not on the phone yet.'); }, wait: 'yumma:family-result', waitLabel: 'Checking the answer…' }
   ];
   const FINISH = { title: 'Salma kept her money',
-    body: () => `<p>The answer did not match, so Yumma told Salma to hang up and call Omar on the number she already knows. He was fine; his phone had never broken.</p><p><b>No money left her account, and Salma made every decision herself.</b></p><p class="tour-next-h">Now try it yourself</p><div class="tour-links"><button type="button" class="secondary" data-tour-go="own">Send your own test message</button><button type="button" class="secondary" data-tour-go="trace">See each step Yumma took</button><button type="button" class="secondary" data-tour-go="arabic">Watch it in Arabic</button><button type="button" class="secondary" data-tour-go="again">Start again</button></div>` };
+    body: () => `<p>The answer did not match, so Yumma told Salma to hang up and call Omar on the number she already knows. He was fine; his phone had never broken.</p><p><b>No money left her account, and Salma made every decision herself.</b></p><p class="tour-next-h">Now try it yourself</p><div class="tour-links"><button type="button" class="secondary" data-tour-go="own">Send your own test message</button><button type="button" class="secondary" data-tour-go="trace">See each step Yumma took</button><button type="button" class="secondary" data-tour-go="arabic">Watch it in Arabic</button><button type="button" class="secondary" data-tour-go="again">Start again</button><button type="button" class="secondary" data-tour-go="feedback">Three taps of feedback</button></div>` };
 
   const btn = $('#tourAction'), back = $('#tourBack');
   function paint() {
@@ -903,9 +1010,9 @@ const Tour = (() => {
     else if (phase === 'act2') { btn.disabled = false; btn.textContent = s.action2; }
     else if (phase === 'wait') { btn.disabled = true; btn.textContent = s.waitLabel || 'Working…'; }
     else { btn.disabled = false; btn.textContent = step + 1 < STEPS.length ? `Next: ${STEPS[step + 1].title}` : 'See how it ends'; }
-    back.hidden = fin || step === 0 || step > 2; back.disabled = phase === 'wait';
+    back.hidden = fin || step <= 1 || step > 3; back.disabled = phase === 'wait';
   }
-  function go(i) { step = i; const s = STEPS[i]; phase = !s ? 'done' : s.action ? 'act' : s.wait ? 'wait' : 'next'; paint(); card.scrollTop = 0; }
+  function go(i) { step = i; const s = STEPS[i]; if (i >= 1) { Speech.cancel(); Onboard.close(); } phase = !s ? 'done' : s.action ? 'act' : s.wait ? 'wait' : 'next'; paint(); card.scrollTop = 0; }
   btn.addEventListener('click', async () => {
     const s = STEPS[step]; if (!s) return;
     if (phase === 'next') return go(step + 1);
@@ -919,13 +1026,15 @@ const Tour = (() => {
   });
   back.addEventListener('click', () => { if (step > 0) { Speech.cancel(); go(step - 1); } });
   // The phone can move the story on by itself: a tap on “Check with Yumma”, the end of the pause, an answer typed on the phone.
-  window.addEventListener('yumma:check', e => { if (active && step === 2 && e.detail?.forwarded) go(3); });
-  window.addEventListener('yumma:cards', () => { if (active && step === 3) { phase = 'next'; paint(); } });
-  window.addEventListener('yumma:family-result', () => { if (active && step === 4) { phase = 'next'; paint(); } });
+  window.addEventListener('yumma:activated', () => { if (active && step === 0 && phase === 'act') { phase = 'next'; paint(); } });
+  window.addEventListener('yumma:check', e => { if (active && step === 3 && e.detail?.forwarded) go(4); });
+  window.addEventListener('yumma:cards', () => { if (active && step === 4) { phase = 'next'; paint(); } });
+  window.addEventListener('yumma:family-result', () => { if (active && step === 5) { phase = 'next'; paint(); } });
   card.addEventListener('click', e => {
     const k = e.target.closest('[data-tour-go]')?.dataset.tourGo; if (!k) return;
     if (k === 'again') return start();
     exit();
+    if (k === 'feedback') { goTab('chat'); feedbackOffered = false; offerFeedback(); return; }
     if (k === 'own') { $('#hood').classList.add('open'); goTab('home'); setTimeout(() => { $('#customMsg').scrollIntoView({ behavior: 'smooth', block: 'center' }); $('#customMsg').focus(); }, 300); }
     if (k === 'trace') { $('#hood').classList.add('open'); setTimeout(() => $('#liveTrace').scrollIntoView({ behavior: 'smooth', block: 'start' }), 300); }
     if (k === 'arabic') { if (LANG !== 'ar') $('#langBtn').click(); setTimeout(() => { goTab('home'); const m = PRESET_TEXT['family-new-number-ar']; notify(m.text, m.from); }, 900); }
@@ -934,7 +1043,7 @@ const Tour = (() => {
   function start() {
     try { autoDemo.cancel(); } catch {} hideNotif(); Speech.cancel();
     story.hidden = true; document.body.classList.remove('story-on');
-    active = true; document.body.classList.add('touring'); card.hidden = false; go(0);
+    active = true; document.body.classList.add('touring'); card.hidden = false; Onboard.open(true); go(0);
     try { sessionStorage.setItem('yumma-tour', 'seen'); } catch {}
     card.focus?.(); window.scrollTo({ top: 0, behavior: 'smooth' });
   }

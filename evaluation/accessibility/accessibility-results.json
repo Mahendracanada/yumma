@@ -3,8 +3,8 @@
  "date": "2026-12-11",
  "version": "2.10.0",
  "rules": "WCAG 2.0, 2.1 and 2.2 level A and AA rules (axe tags wcag2a, wcag2aa, wcag21a, wcag21aa, wcag22aa)",
- "screens": 44,
- "coverage": "Salma’s story (the landing page) and the five steps of the guided walk-through, then home, promises (all ten switched on with Select all, one of her own added, one switched off, voice controls and add-a-family-member open), family question, incoming message, Yumma stepping in (with the 30-second calm-pause countdown), chat with risk, promise and family cards, judges panel, larger text; the walk-through in English, the app screens in English and Arabic, at desktop (1280 px) and phone (390 px) sizes",
+ "screens": 62,
+ "coverage": "First open (sign on, confirm with UAE PASS or biometric, welcome and channel choice, Yumma is on), Salma’s story (the landing page) and the six steps of the guided walk-through, then home, promises (all ten switched on with Select all, one of her own added, one switched off, voice controls and add-a-family-member open), family question, incoming message, Yumma stepping in (with the 30-second calm-pause countdown), chat with risk, promise and family cards, judges panel, larger text; the walk-through in English, the app screens in English and Arabic, at desktop (1280 px) and phone (390 px) sizes",
  "violations": 0,
  "rulesPassedPerScreen": [
   21,
@@ -12,7 +12,7 @@
  ],
  "contrast": {
   "method": "axe cannot decide contrast on gradient and image backgrounds, so each such text element was measured on the rendered screen: text colour against the most common background colour behind it, WCAG formula, 4.5:1 for normal text and 3:1 for large text; only the visible part of each element is measured, and elements hidden under another layer were skipped",
-  "measured": 804,
+  "measured": 1100,
   "belowAA": 0,
   "lowestRatio": 4.98
  },
@@ -36,39 +36,46 @@
    "screen": "EN story (landing)",
    "violations": 0,
    "rulesPassed": 29,
-   "contrastMeasured": 29,
+   "contrastMeasured": 32,
    "contrastBelowAA": 0
   },
   {
-   "screen": "EN walk-through 1: promise",
+   "screen": "EN walk-through 1: switch Yumma on",
    "violations": 0,
    "rulesPassed": 21,
-   "contrastMeasured": 18,
+   "contrastMeasured": 19,
    "contrastBelowAA": 0
   },
   {
-   "screen": "EN walk-through 2: family question",
-   "violations": 0,
-   "rulesPassed": 29,
-   "contrastMeasured": 20,
-   "contrastBelowAA": 0
-  },
-  {
-   "screen": "EN walk-through 3: message arrives",
+   "screen": "EN walk-through 2: promise",
    "violations": 0,
    "rulesPassed": 21,
    "contrastMeasured": 17,
    "contrastBelowAA": 0
   },
   {
-   "screen": "EN walk-through 4: Yumma steps in",
+   "screen": "EN walk-through 3: family question",
+   "violations": 0,
+   "rulesPassed": 29,
+   "contrastMeasured": 20,
+   "contrastBelowAA": 0
+  },
+  {
+   "screen": "EN walk-through 4: message arrives",
+   "violations": 0,
+   "rulesPassed": 21,
+   "contrastMeasured": 17,
+   "contrastBelowAA": 0
+  },
+  {
+   "screen": "EN walk-through 5: Yumma steps in",
    "violations": 0,
    "rulesPassed": 27,
    "contrastMeasured": 24,
    "contrastBelowAA": 0
   },
   {
-   "screen": "EN walk-through 5: Salma decides",
+   "screen": "EN walk-through 6: Salma decides",
    "violations": 0,
    "rulesPassed": 27,
    "contrastMeasured": 24,
@@ -89,35 +96,42 @@
    "contrastBelowAA": 0
   },
   {
-   "screen": "EN phone walk-through 1: promise",
+   "screen": "EN phone walk-through 1: switch Yumma on",
+   "violations": 0,
+   "rulesPassed": 21,
+   "contrastMeasured": 13,
+   "contrastBelowAA": 0
+  },
+  {
+   "screen": "EN phone walk-through 2: promise",
    "violations": 0,
    "rulesPassed": 21,
    "contrastMeasured": 9,
    "contrastBelowAA": 0
   },
   {
-   "screen": "EN phone walk-through 2: family question",
+   "screen": "EN phone walk-through 3: family question",
    "violations": 0,
    "rulesPassed": 29,
    "contrastMeasured": 16,
    "contrastBelowAA": 0
   },
   {
-   "screen": "EN phone walk-through 3: message arrives",
+   "screen": "EN phone walk-through 4: message arrives",
    "violations": 0,
    "rulesPassed": 22,
    "contrastMeasured": 12,
    "contrastBelowAA": 0
   },
   {
-   "screen": "EN phone walk-through 4: Yumma steps in",
+   "screen": "EN phone walk-through 5: Yumma steps in",
    "violations": 0,
    "rulesPassed": 28,
-   "contrastMeasured": 19,
+   "contrastMeasured": 18,
    "contrastBelowAA": 0
   },
   {
-   "screen": "EN phone walk-through 5: Salma decides",
+   "screen": "EN phone walk-through 6: Salma decides",
    "violations": 0,
    "rulesPassed": 27,
    "contrastMeasured": 15,
@@ -127,14 +141,42 @@
    "screen": "EN phone walk-through complete",
    "violations": 0,
    "rulesPassed": 27,
-   "contrastMeasured": 13,
+   "contrastMeasured": 12,
+   "contrastBelowAA": 0
+  },
+  {
+   "screen": "EN set-up: sign on",
+   "violations": 0,
+   "rulesPassed": 29,
+   "contrastMeasured": 30,
+   "contrastBelowAA": 0
+  },
+  {
+   "screen": "EN set-up: confirm it is you",
+   "violations": 0,
+   "rulesPassed": 30,
+   "contrastMeasured": 30,
+   "contrastBelowAA": 0
+  },
+  {
+   "screen": "EN set-up: welcome and channels",
+   "violations": 0,
+   "rulesPassed": 29,
+   "contrastMeasured": 32,
+   "contrastBelowAA": 0
+  },
+  {
+   "screen": "EN set-up: Yumma is on",
+   "violations": 0,
+   "rulesPassed": 29,
+   "contrastMeasured": 29,
    "contrastBelowAA": 0
   },
   {
    "screen": "EN home",
    "violations": 0,
    "rulesPassed": 29,
-   "contrastMeasured": 31,
+   "contrastMeasured": 30,
    "contrastBelowAA": 0
   },
   {
@@ -155,7 +197,7 @@
    "screen": "EN incoming message",
    "violations": 0,
    "rulesPassed": 29,
-   "contrastMeasured": 34,
+   "contrastMeasured": 33,
    "contrastBelowAA": 0
   },
   {
@@ -177,6 +219,34 @@
    "violations": 0,
    "rulesPassed": 30,
    "contrastMeasured": 37,
+   "contrastBelowAA": 0
+  },
+  {
+   "screen": "EN phone set-up: sign on",
+   "violations": 0,
+   "rulesPassed": 29,
+   "contrastMeasured": 5,
+   "contrastBelowAA": 0
+  },
+  {
+   "screen": "EN phone set-up: confirm it is you",
+   "violations": 0,
+   "rulesPassed": 30,
+   "contrastMeasured": 6,
+   "contrastBelowAA": 0
+  },
+  {
+   "screen": "EN phone set-up: welcome and channels",
+   "violations": 0,
+   "rulesPassed": 29,
+   "contrastMeasured": 7,
+   "contrastBelowAA": 0
+  },
+  {
+   "screen": "EN phone set-up: Yumma is on",
+   "violations": 0,
+   "rulesPassed": 29,
+   "contrastMeasured": 4,
    "contrastBelowAA": 0
   },
   {
@@ -236,6 +306,34 @@
    "contrastBelowAA": 0
   },
   {
+   "screen": "AR set-up: sign on",
+   "violations": 0,
+   "rulesPassed": 29,
+   "contrastMeasured": 28,
+   "contrastBelowAA": 0
+  },
+  {
+   "screen": "AR set-up: confirm it is you",
+   "violations": 0,
+   "rulesPassed": 30,
+   "contrastMeasured": 29,
+   "contrastBelowAA": 0
+  },
+  {
+   "screen": "AR set-up: welcome and channels",
+   "violations": 0,
+   "rulesPassed": 29,
+   "contrastMeasured": 28,
+   "contrastBelowAA": 0
+  },
+  {
+   "screen": "AR set-up: Yumma is on",
+   "violations": 0,
+   "rulesPassed": 29,
+   "contrastMeasured": 27,
+   "contrastBelowAA": 0
+  },
+  {
    "screen": "AR home",
    "violations": 0,
    "rulesPassed": 29,
@@ -267,7 +365,7 @@
    "screen": "AR Yumma steps in (overlay)",
    "violations": 0,
    "rulesPassed": 29,
-   "contrastMeasured": 29,
+   "contrastMeasured": 30,
    "contrastBelowAA": 0
   },
   {
@@ -282,6 +380,34 @@
    "violations": 0,
    "rulesPassed": 30,
    "contrastMeasured": 29,
+   "contrastBelowAA": 0
+  },
+  {
+   "screen": "AR phone set-up: sign on",
+   "violations": 0,
+   "rulesPassed": 29,
+   "contrastMeasured": 3,
+   "contrastBelowAA": 0
+  },
+  {
+   "screen": "AR phone set-up: confirm it is you",
+   "violations": 0,
+   "rulesPassed": 30,
+   "contrastMeasured": 3,
+   "contrastBelowAA": 0
+  },
+  {
+   "screen": "AR phone set-up: welcome and channels",
+   "violations": 0,
+   "rulesPassed": 29,
+   "contrastMeasured": 3,
+   "contrastBelowAA": 0
+  },
+  {
+   "screen": "AR phone set-up: Yumma is on",
+   "violations": 0,
+   "rulesPassed": 29,
+   "contrastMeasured": 1,
    "contrastBelowAA": 0
   },
   {
