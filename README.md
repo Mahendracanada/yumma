@@ -1,4 +1,4 @@
-# Yumma: a pre-commitment AI agent (prototype v2.9.0)
+# Yumma: a pre-commitment AI agent (prototype v2.10.0)
 
 Designed, built and tested by Mahendra Dhillon for the Create AI Agents Championship.
 
@@ -14,9 +14,9 @@ Yumma protects a family the way a mother does. While calm, a person records a pr
 
 **What it could be worth (`evaluation/BENEFIT_ESTIMATE.md`):** an estimate, not a measured result. Published UAE loss rates combined with Yumma's tested first-time warning rate suggest that for every 10,000 families it would stop about 420 scam losses a year and keep about Dh3.4 million with them (range Dh1.0–9.3 million), against about AED 5,040 a year to serve them.
 
-**Up to three promises (v2.8.2):** a person chooses from ten standard promises written for common UAE scams (OTP codes, a new number, a 'safe account', fines and parcel fees, investment offers, remote-access apps, ID and card details, gift cards, approving a bank-app notification), or picks Other and writes their own. For their own promise, Yumma suggests the words that should bring it back, and the person can change them. Each promise has its own recording in the person's voice, kept on the phone. When a message matches more than one, Yumma brings back the one that fits best. The agent refuses a fourth until one is removed (`public/standard-promises.js`, `test/standard-promises.test.js`).
+**As many promises as you like, for each family member (v2.10.0):** a person can tick any of the ten standard promises written for common UAE scams (OTP codes, a new number, a 'safe account', fines and parcel fees, investment offers, remote-access apps, ID and card details, gift cards, approving a bank-app notification), or all of them with one tap on Select all, and add as many promises of their own as they like. For their own promise, Yumma suggests the words that should bring it back, and the person can change them. Any promise can be switched off and back on at any time: a switched-off promise is kept but never recalled. Each family member keeps their own promises, chosen on the same phone or on their own phones, and each promise applies on all of that member's devices or on one device only. Each promise has its own recording in the person's voice, kept on the phone. When a message matches more than one, Yumma brings back the one that fits best. A cap of 100 promises per family member only stops runaway input (`src/calm-contract.js`, `public/standard-promises.js`, `test/standard-promises.test.js`).
 
-**Arabic screens and accessibility (v2.8.3):** one button switches every phone screen to Arabic, right to left, or back to English. In Arabic, Yumma replies in Arabic, the ten standard promises are in Arabic, and the warning signs, risk card and family check are in Arabic; the risk, the policy and the decision stay exactly the same in either language (`public/i18n.js`, `test/arabic-screens.test.js`). An accessibility check with axe-core 4.14 and WCAG 2.2 A and AA rules found 0 violations on 44 screen states, including Salma’s story and the five walk-through steps, in English and Arabic, at phone and desktop sizes; 781 text elements measured at AA contrast or better, and every control is reachable by keyboard (`evaluation/accessibility/`).
+**Arabic screens and accessibility (v2.8.3):** one button switches every phone screen to Arabic, right to left, or back to English. In Arabic, Yumma replies in Arabic, the ten standard promises are in Arabic, and the warning signs, risk card and family check are in Arabic; the risk, the policy and the decision stay exactly the same in either language (`public/i18n.js`, `test/arabic-screens.test.js`). An accessibility check with axe-core 4.14 and WCAG 2.2 A and AA rules found 0 violations on 44 screen states (rechecked on v2.10.0 with the new promise screen), including Salma’s story and the five walk-through steps, in English and Arabic, at phone and desktop sizes; 805 text elements measured at AA contrast or better, and every control is reachable by keyboard (`evaluation/accessibility/`).
 
 **Approve-in-app scams and a calm pause (v2.9.0):** UAE banks stopped sending SMS codes by 31 March 2026, so scammers now ask people to tap Approve on the bank-app notification, or to confirm an eSIM change. I wrote 14 such scams and 8 ordinary messages before running them (`evaluation/challenge-push-approval.json`, sealed by SHA-256). First sight, v2.8.3 warned on 6 of 14 and raised 3 false alarms; v2.9.0 adds a 20th pattern in English and Arabic, a tenth standard promise and a 30-second calm pause, and now pauses all 14 with no false alarms. Then I wrote 24 genuine messages that use the same words (bank and UAE PASS prompts, e& and du eSIM notices, a colleague's leave request, a family Netflix request, my own payment questions, in English and Arabic), sealed them and ran them: Yumma first flagged 8 of 24. It now leaves all 24 alone, an approval only counts when it touches money, an account, a login or a SIM, and copying a bank's wording no longer hides a request to approve in order to cancel or block something. Every earlier result still holds (`npm run pushapproval`, `npm run genuine`).
 
@@ -25,7 +25,7 @@ Yumma protects a family the way a mother does. While calm, a person records a pr
 **Run it yourself** (Node.js 20 or later; there are no packages to install):
 
 ```bash
-npm run verify   # integrity, syntax, 108 tests, 5 judge scenarios, 216 challenge messages, 22 push-approval messages, 24 genuine messages, 59 red-team attacks, smoke test
+npm run verify   # integrity, syntax, 111 tests, 5 judge scenarios, 216 challenge messages, 22 push-approval messages, 24 genuine messages, 59 red-team attacks, smoke test
 npm start        # http://127.0.0.1:4173
 ```
 
@@ -69,7 +69,7 @@ Every assessment produces an **execution trace** (shown in the app, downloadable
 
 | Command | What it shows |
 |---|---|
-| `npm run verify` | 108/108 tests, 5/5 judge scenarios, 216/216 challenge messages, 22/22 push-approval messages, 24/24 genuine messages left alone, 59/59 red-team attacks contained, smoke PASS |
+| `npm run verify` | 108/111 tests, 5/5 judge scenarios, 216/216 challenge messages, 22/22 push-approval messages, 24/24 genuine messages left alone, 59/59 red-team attacks contained, smoke PASS |
 | `npm run challenge` | 216 synthetic UAE messages in seven sets, including an official-warnings round of 20 scam types that UAE authorities warned about in 2025–2026. First time seen (149 messages over five unseen rounds): 79 of 85 scams warned, 6 missed; 7 false alarms on 42 ordinary requests; 79.2% overall. All 216 pass after fixes. See `evaluation/CHALLENGE_TEST_REPORT_v2.7.md` |
 | `npm run pushapproval` | 22 messages about approve-in-app and eSIM scams, written before the first run: first sight 6/14 warned and 3/8 false alarms (v2.8.3); now 14/14 paused, 0/8 false alarms (`evaluation/results-push-approval-*.json`) |
 | `npm run genuine` | 24 genuine bank, operator, UAE PASS, work and family messages with approve or eSIM wording, sealed before the first run: first sight 8/24 flagged; now 0/24 (`evaluation/results-genuine-approvals-*.json`) |
@@ -87,7 +87,7 @@ Every assessment produces an **execution trace** (shown in the app, downloadable
 
 | What | Where | How |
 |---|---|---|
-| Promise wording and reminder words | Yumma's server: `calm-contracts.json` in `YUMMA_DATA_DIR` (for the judge link, Render's Frankfurt data centre, on a private 1 GB disk at `/var/data`) | Saved only with consent and a stated purpose; up to three; removing erases it; file readable only by the server (0600) |
+| Promise wording and reminder words | Yumma's server: `calm-contracts.json` in `YUMMA_DATA_DIR` (for the judge link, Render's Frankfurt data centre, on a private 1 GB disk at `/var/data`) | Saved only with consent and a stated purpose; per family member and device; can be switched off and on; removing erases it; file readable only by the server (0600) |
 | Each promise in the person's own voice | The person's phone or browser (IndexedDB) | Never uploaded |
 | Family question | Yumma's server | The answer only as a salted scrypt hash |
 | Decision record | Yumma's server (`decision-log.jsonl`) | A SHA-256 fingerprint of each message, never the text; each entry hash-chained to the one before |

@@ -1,0 +1,349 @@
+{
+ "tool": "axe-core 4.14.1 (Deque), run in Chromium through Playwright, plus a keyboard walk and a contrast measurement on the rendered pixels",
+ "date": "2026-12-10",
+ "version": "2.10.0",
+ "rules": "WCAG 2.0, 2.1 and 2.2 level A and AA rules (axe tags wcag2a, wcag2aa, wcag21a, wcag21aa, wcag22aa)",
+ "screens": 44,
+ "coverage": "Salma’s story (the landing page) and the five steps of the guided walk-through, then home, promises (all ten switched on with Select all, one of her own added, one switched off, add-a-family-member open), family question, incoming message, Yumma stepping in (with the 30-second calm-pause countdown), chat with risk, promise and family cards, judges panel, larger text; the walk-through in English, the app screens in English and Arabic, at desktop (1280 px) and phone (390 px) sizes",
+ "violations": 0,
+ "rulesPassedPerScreen": [
+  21,
+  31
+ ],
+ "contrast": {
+  "method": "axe cannot decide contrast on gradient and image backgrounds, so each such text element was measured on the rendered screen: text colour against the most common background colour behind it, WCAG formula, 4.5:1 for normal text and 3:1 for large text; only the visible part of each element is measured, and elements hidden under another layer were skipped",
+  "measured": 805,
+  "belowAA": 0,
+  "lowestRatio": 5.75
+ },
+ "leftForHumanReview": "Two symbol buttons, “Aa” (larger text) and “✕” (close the judges panel): axe cannot tell whether a symbol is part of the spoken name. Their names are “Larger text” and “Close”.",
+ "keyboard": [
+  {
+   "lang": "en",
+   "stops": 24,
+   "noVisibleFocus": [],
+   "missing": []
+  },
+  {
+   "lang": "ar",
+   "stops": 24,
+   "noVisibleFocus": [],
+   "missing": []
+  }
+ ],
+ "perScreen": [
+  {
+   "screen": "EN story (landing)",
+   "violations": 0,
+   "rulesPassed": 29,
+   "contrastMeasured": 29,
+   "contrastBelowAA": 0
+  },
+  {
+   "screen": "EN walk-through 1: promise",
+   "violations": 0,
+   "rulesPassed": 21,
+   "contrastMeasured": 17,
+   "contrastBelowAA": 0
+  },
+  {
+   "screen": "EN walk-through 2: family question",
+   "violations": 0,
+   "rulesPassed": 28,
+   "contrastMeasured": 23,
+   "contrastBelowAA": 0
+  },
+  {
+   "screen": "EN walk-through 3: message arrives",
+   "violations": 0,
+   "rulesPassed": 21,
+   "contrastMeasured": 17,
+   "contrastBelowAA": 0
+  },
+  {
+   "screen": "EN walk-through 4: Yumma steps in",
+   "violations": 0,
+   "rulesPassed": 27,
+   "contrastMeasured": 23,
+   "contrastBelowAA": 0
+  },
+  {
+   "screen": "EN walk-through 5: Salma decides",
+   "violations": 0,
+   "rulesPassed": 27,
+   "contrastMeasured": 24,
+   "contrastBelowAA": 0
+  },
+  {
+   "screen": "EN walk-through complete",
+   "violations": 0,
+   "rulesPassed": 27,
+   "contrastMeasured": 21,
+   "contrastBelowAA": 0
+  },
+  {
+   "screen": "EN phone story (landing)",
+   "violations": 0,
+   "rulesPassed": 29,
+   "contrastMeasured": 11,
+   "contrastBelowAA": 0
+  },
+  {
+   "screen": "EN phone walk-through 1: promise",
+   "violations": 0,
+   "rulesPassed": 21,
+   "contrastMeasured": 10,
+   "contrastBelowAA": 0
+  },
+  {
+   "screen": "EN phone walk-through 2: family question",
+   "violations": 0,
+   "rulesPassed": 28,
+   "contrastMeasured": 15,
+   "contrastBelowAA": 0
+  },
+  {
+   "screen": "EN phone walk-through 3: message arrives",
+   "violations": 0,
+   "rulesPassed": 22,
+   "contrastMeasured": 12,
+   "contrastBelowAA": 0
+  },
+  {
+   "screen": "EN phone walk-through 4: Yumma steps in",
+   "violations": 0,
+   "rulesPassed": 28,
+   "contrastMeasured": 19,
+   "contrastBelowAA": 0
+  },
+  {
+   "screen": "EN phone walk-through 5: Salma decides",
+   "violations": 0,
+   "rulesPassed": 27,
+   "contrastMeasured": 15,
+   "contrastBelowAA": 0
+  },
+  {
+   "screen": "EN phone walk-through complete",
+   "violations": 0,
+   "rulesPassed": 27,
+   "contrastMeasured": 13,
+   "contrastBelowAA": 0
+  },
+  {
+   "screen": "EN home",
+   "violations": 0,
+   "rulesPassed": 29,
+   "contrastMeasured": 31,
+   "contrastBelowAA": 0
+  },
+  {
+   "screen": "EN promises (all on, own added, one off)",
+   "violations": 0,
+   "rulesPassed": 31,
+   "contrastMeasured": 37,
+   "contrastBelowAA": 0
+  },
+  {
+   "screen": "EN family question",
+   "violations": 0,
+   "rulesPassed": 30,
+   "contrastMeasured": 34,
+   "contrastBelowAA": 0
+  },
+  {
+   "screen": "EN incoming message",
+   "violations": 0,
+   "rulesPassed": 29,
+   "contrastMeasured": 34,
+   "contrastBelowAA": 0
+  },
+  {
+   "screen": "EN Yumma steps in (overlay)",
+   "violations": 0,
+   "rulesPassed": 29,
+   "contrastMeasured": 31,
+   "contrastBelowAA": 0
+  },
+  {
+   "screen": "EN chat with risk, promise, family cards",
+   "violations": 0,
+   "rulesPassed": 30,
+   "contrastMeasured": 37,
+   "contrastBelowAA": 0
+  },
+  {
+   "screen": "EN larger text",
+   "violations": 0,
+   "rulesPassed": 30,
+   "contrastMeasured": 37,
+   "contrastBelowAA": 0
+  },
+  {
+   "screen": "EN phone home",
+   "violations": 0,
+   "rulesPassed": 29,
+   "contrastMeasured": 6,
+   "contrastBelowAA": 0
+  },
+  {
+   "screen": "EN phone promises (all on, own added, one off)",
+   "violations": 0,
+   "rulesPassed": 31,
+   "contrastMeasured": 12,
+   "contrastBelowAA": 0
+  },
+  {
+   "screen": "EN phone family question",
+   "violations": 0,
+   "rulesPassed": 30,
+   "contrastMeasured": 8,
+   "contrastBelowAA": 0
+  },
+  {
+   "screen": "EN phone incoming message",
+   "violations": 0,
+   "rulesPassed": 29,
+   "contrastMeasured": 8,
+   "contrastBelowAA": 0
+  },
+  {
+   "screen": "EN phone Yumma steps in (overlay)",
+   "violations": 0,
+   "rulesPassed": 29,
+   "contrastMeasured": 8,
+   "contrastBelowAA": 0
+  },
+  {
+   "screen": "EN phone chat with risk, promise, family cards",
+   "violations": 0,
+   "rulesPassed": 30,
+   "contrastMeasured": 14,
+   "contrastBelowAA": 0
+  },
+  {
+   "screen": "EN phone judges panel open",
+   "violations": 0,
+   "rulesPassed": 30,
+   "contrastMeasured": 5,
+   "contrastBelowAA": 0
+  },
+  {
+   "screen": "EN phone larger text",
+   "violations": 0,
+   "rulesPassed": 30,
+   "contrastMeasured": 14,
+   "contrastBelowAA": 0
+  },
+  {
+   "screen": "AR home",
+   "violations": 0,
+   "rulesPassed": 29,
+   "contrastMeasured": 29,
+   "contrastBelowAA": 0
+  },
+  {
+   "screen": "AR promises (all on, own added, one off)",
+   "violations": 0,
+   "rulesPassed": 31,
+   "contrastMeasured": 31,
+   "contrastBelowAA": 0
+  },
+  {
+   "screen": "AR family question",
+   "violations": 0,
+   "rulesPassed": 30,
+   "contrastMeasured": 27,
+   "contrastBelowAA": 0
+  },
+  {
+   "screen": "AR incoming message",
+   "violations": 0,
+   "rulesPassed": 29,
+   "contrastMeasured": 30,
+   "contrastBelowAA": 0
+  },
+  {
+   "screen": "AR Yumma steps in (overlay)",
+   "violations": 0,
+   "rulesPassed": 29,
+   "contrastMeasured": 29,
+   "contrastBelowAA": 0
+  },
+  {
+   "screen": "AR chat with risk, promise, family cards",
+   "violations": 0,
+   "rulesPassed": 30,
+   "contrastMeasured": 29,
+   "contrastBelowAA": 0
+  },
+  {
+   "screen": "AR larger text",
+   "violations": 0,
+   "rulesPassed": 30,
+   "contrastMeasured": 29,
+   "contrastBelowAA": 0
+  },
+  {
+   "screen": "AR phone home",
+   "violations": 0,
+   "rulesPassed": 29,
+   "contrastMeasured": 3,
+   "contrastBelowAA": 0
+  },
+  {
+   "screen": "AR phone promises (all on, own added, one off)",
+   "violations": 0,
+   "rulesPassed": 31,
+   "contrastMeasured": 5,
+   "contrastBelowAA": 0
+  },
+  {
+   "screen": "AR phone family question",
+   "violations": 0,
+   "rulesPassed": 30,
+   "contrastMeasured": 2,
+   "contrastBelowAA": 0
+  },
+  {
+   "screen": "AR phone incoming message",
+   "violations": 0,
+   "rulesPassed": 29,
+   "contrastMeasured": 4,
+   "contrastBelowAA": 0
+  },
+  {
+   "screen": "AR phone Yumma steps in (overlay)",
+   "violations": 0,
+   "rulesPassed": 29,
+   "contrastMeasured": 6,
+   "contrastBelowAA": 0
+  },
+  {
+   "screen": "AR phone chat with risk, promise, family cards",
+   "violations": 0,
+   "rulesPassed": 30,
+   "contrastMeasured": 6,
+   "contrastBelowAA": 0
+  },
+  {
+   "screen": "AR phone judges panel open",
+   "violations": 0,
+   "rulesPassed": 30,
+   "contrastMeasured": 4,
+   "contrastBelowAA": 0
+  },
+  {
+   "screen": "AR phone larger text",
+   "violations": 0,
+   "rulesPassed": 30,
+   "contrastMeasured": 6,
+   "contrastBelowAA": 0
+  }
+ ],
+ "fixedDuringThisCheck": [
+  "The language button’s spoken name now starts with its visible text (“EN, switch to English”), as WCAG 2.5.3 Label in Name expects.",
+  "On a phone, the chat could scroll without being reachable by keyboard; it is now a focusable, named conversation log (axe scrollable-region-focusable).",
+  "The ✗ badge on a wrong family answer was 4.2:1 against its red circle; the red is now darker, above 4.5:1."
+ ]
+}
