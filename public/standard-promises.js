@@ -3,7 +3,6 @@
    Recall never authorises anything: the person always decides. */
 (function (root) {
   'use strict';
-  const MAX_PROMISES = 3;
 
   const STANDARD_PROMISES = [
     { id: 'otp-pressure', textAr: 'لن أشارك رمز التحقق أبداً، ولن أحوّل المال تحت الضغط.',
@@ -66,7 +65,7 @@
   /** The promise wording to show and save in the app's language. */
   const textIn = (p, lang) => (lang === 'ar' && p.textAr) ? p.textAr : p.text;
 
-  const api = { MAX_PROMISES, STANDARD_PROMISES, suggestTriggers, parseTriggers, textIn };
+  const api = { STANDARD_PROMISES, suggestTriggers, parseTriggers, textIn };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.YummaPromises = api;
 })(typeof window !== 'undefined' ? window : globalThis);

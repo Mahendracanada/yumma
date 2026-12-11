@@ -98,8 +98,9 @@ function seedJudgeProfile(profileId) {
   if (seededProfiles.has(profileId)) return;
   const consent = { granted: true, purpose: 'Synthetic championship demonstration only' };
   if (!calmContractStore.list(profileId).length) {
-    calmContractStore.create(profileId, { commitment: 'I will never share an OTP or transfer money under pressure.', triggers: ['otp', 'transfer', 'pressure', 'send money', 'aed'], selfAttestedCalm: true }, consent);
+    calmContractStore.create(profileId, { commitment: 'I will never share an OTP or transfer money under pressure.', triggers: ['otp', 'transfer', 'pressure', 'send money', 'aed'], selfAttestedCalm: true, standardId: 'otp-pressure' }, consent);
   }
+  if (calmContractStore.members(profileId).length < 2) calmContractStore.addMember(profileId, 'Omar');
   if (!familyCheckStore.list(profileId).length) {
     familyCheckStore.create(profileId, { question: 'What did we call Grandma’s old green car?', answer: 'Turtle' }, consent);
   }
@@ -107,6 +108,11 @@ function seedJudgeProfile(profileId) {
 }
 /** The profile a request may use: the shared synthetic profile locally, a private one per judge. */
 function profileFor(req) { return JUDGE_MODE && req.judgeSid ? `judge-${req.judgeSid.slice(0, 20)}` : DEMO_PROFILE; }
+/** Which family member is using the app, and on which device. Promises are kept per member, on all their devices or one. */
+function whoAndWhere(req) {
+  const ok = v => (typeof v === 'string' && /^[a-zA-Z0-9_-]{1,64}$/.test(v) ? v : undefined);
+  return { member: ok(req.headers['x-yumma-member']) || 'salma', device: ok(req.headers['x-yumma-device']) };
+}
 function clientKey(req) {
   const fwd = TRUST_PROXY ? String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() : '';
   return fwd || req.socket.remoteAddress || 'local';
@@ -278,7 +284,7 @@ const server = http.createServer((req, res) => {
         }
         const profileId = profileFor(req);
         const relevantMemories = followUp ? [] : memoryStore.retrieve(profileId, message).slice(0, 5);
-        const persistedContracts = followUp ? [] : calmContractStore.match(profileId, message);
+        const persistedContracts = followUp ? [] : calmContractStore.match(profileId, message, whoAndWhere(req));
         const seededContracts = followUp ? [] : (assessment.context?.recalledContracts || []).map(c => ({...c, prompt: `You asked me to remind you: “${c.commitment}” Would you still like to follow that guidance? You remain in control.`, authorization: false, canExecute: false}));
         const recalledContracts = [...seededContracts, ...persistedContracts];
         // Persisted Calm-State Contracts must enter the same protection decision
@@ -399,19 +405,25 @@ const server = http.createServer((req, res) => {
     if (JUDGE_MODE && parts[2] && parts[2] !== DEMO_PROFILE) return send(res,403,{error:'Judges can only use their own synthetic profile.'});
     const profileId = parts[2] === DEMO_PROFILE ? profileFor(req) : parts[2];
     if (!profileId || !/^[a-zA-Z0-9_-]{1,64}$/.test(profileId)) return send(res,400,{error:'A valid profile ID is required.'});
-    if (req.method === 'GET' && parts.length === 3) return send(res,200,{contracts:calmContractStore.list(profileId)});
+    const scope = whoAndWhere(req);
+    const readJSON = (limit, fn) => { let body=''; req.on('data',c=>{body+=c;if(body.length>limit)req.destroy();});
+      req.on('end',()=>{try{fn(JSON.parse(body||'{}'));}catch(e){send(res,e.statusCode||400,{error:e.message||'Invalid promise request.'});}}); };
+    if (req.method === 'GET' && parts.length === 3) {
+      return send(res,200,{contracts:calmContractStore.list(profileId,{...scope,includePaused:true}),members:calmContractStore.members(profileId),member:scope.member});
+    }
+    if (req.method === 'POST' && parts.length === 4 && parts[3] === 'members') { readJSON(1000, b => send(res,201,{member:calmContractStore.addMember(profileId,b.name),members:calmContractStore.members(profileId)})); return; }
     if (req.method === 'POST' && parts.length === 3) {
-      let body=''; req.on('data',c=>{body+=c;if(body.length>10000)req.destroy();});
-      req.on('end',()=>{try{const b=JSON.parse(body||'{}');send(res,201,{contract:calmContractStore.create(profileId,b.contract,b.consent)});}
-        catch(e){send(res,e.statusCode||400,{error:e.message||'Invalid contract request.'});}});
+      readJSON(10000, b => {
+        const c = b.contract || {};
+        // "This device only" means the device the request came from; otherwise the promise applies on all the member's devices.
+        const device = c.device === 'this' ? scope.device : 'all';
+        if (c.device === 'this' && !scope.device) { const e = new Error('This device could not be identified.'); e.statusCode = 400; throw e; }
+        send(res,201,{contract:calmContractStore.create(profileId,{...c,member:scope.member,device},b.consent)});
+      });
       return;
     }
-    if (req.method === 'DELETE' && parts.length === 4) {
-      let body=''; req.on('data',c=>{body+=c;if(body.length>5000)req.destroy();});
-      req.on('end',()=>{try{const b=JSON.parse(body||'{}');send(res,200,{contract:calmContractStore.revoke(profileId,parts[3],b.consent)});}
-        catch(e){send(res,e.statusCode||400,{error:e.message||'Invalid contract revocation.'});}});
-      return;
-    }
+    if (req.method === 'PATCH' && parts.length === 4) { readJSON(5000, b => send(res,200,{contract:calmContractStore.setActive(profileId,parts[3],b.active === true,b.consent)})); return; }
+    if (req.method === 'DELETE' && parts.length === 4) { readJSON(5000, b => send(res,200,{contract:calmContractStore.revoke(profileId,parts[3],b.consent)})); return; }
     return send(res,405,{error:'Unsupported Calm-State Contract operation.'});
   }
   // Android companion app: checks a notification it has just seen (WhatsApp, Messages, Gmail...).

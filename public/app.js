@@ -20,8 +20,18 @@ const postureName = p => (I18N.POSTURE[LANG] || I18N.POSTURE.en)[p] || String(p)
 const wordsIn = ws => { const own = (ws || []).filter(w => isArabic(w) === (LANG === 'ar')); return (own.length ? own : (ws || [])).join(LANG === 'ar' ? '، ' : ', '); };
 const signName = r => (LANG === 'ar' ? (I18N.SIGN_AR[r] || (/^AI risk signal/.test(r) ? 'إشارة خطر من الذكاء الاصطناعي' : r)) : r);
 const sessionId = (() => { try { let id = sessionStorage.getItem('yumma-session'); if (!id) { id = crypto.randomUUID(); sessionStorage.setItem('yumma-session', id); } return id; } catch { return crypto.randomUUID(); } })();
+// Promises are kept per family member, on all of their devices or on this one. Both ids travel with every request.
+const DEVICE = (() => { try { let d = localStorage.getItem('yumma-device'); if (!d) { d = 'dev-' + crypto.randomUUID().slice(0, 12); localStorage.setItem('yumma-device', d); } return d; } catch { return 'dev-' + crypto.randomUUID().slice(0, 12); } })();
+let MEMBER = 'salma'; try { MEMBER = localStorage.getItem('yumma-member') || 'salma'; } catch {}
+const whoHeaders = () => ({ 'x-yumma-member': MEMBER, 'x-yumma-device': DEVICE });
+async function sendJSON(method, url, body) {
+  const r = await fetch(url, { method, headers: { 'content-type': 'application/json', ...whoHeaders() }, body: JSON.stringify(body) });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.error || `Request failed (${r.status})`);
+  return d;
+}
 async function postJSON(url, body) {
-  const r = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  const r = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json', ...whoHeaders() }, body: JSON.stringify(body) });
   const d = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(d.error || `Request failed (${r.status})`);
   return d;
@@ -227,75 +237,122 @@ const yummaVoice = (() => {
   };
 })();
 const PROMISE_LIB = window.YummaPromises;
-let promises = [];          // the person's saved promises (newest last)
-let promiseLine = '';       // the first promise, for the home screen
+let promises = [];          // this member's promises on this device, on and off (newest last)
+let members = [];
+let promiseLine = '';       // the first promise that is on, for the home screen
 let triggersEdited = false; // stop suggesting reminder words once the person edits them
+const CONSENT = { granted: true, purpose: 'Remind me of my own promise when a message pressures me' };
+const isOn = p => p.status !== 'paused';
+const memberName = () => (members.find(m => m.id === MEMBER) || { name: 'Salma' }).name;
 async function loadPromises() {
-  try { const d = await (await fetch(`/api/calm-contract/${PROFILE}`)).json(); promises = d.contracts || []; }
-  catch { promises = []; }
-  promiseLine = promises[0]?.commitment || '';
-  if (promises[0]) await yummaVoice.moveLegacyTo(promises[0].id);
-  await renderPromises();
-  fillPromiseChoices();
+  try {
+    const d = await (await fetch(`/api/calm-contract/${PROFILE}`, { headers: whoHeaders() })).json();
+    promises = d.contracts || []; members = d.members || [];
+  } catch { promises = []; }
+  if (!members.some(m => m.id === MEMBER) && members.length) { MEMBER = members[0].id; try { localStorage.setItem('yumma-member', MEMBER); } catch {} return loadPromises(); }
+  const on = promises.filter(isOn);
+  promiseLine = on[0]?.commitment || '';
+  if (on[0]) await yummaVoice.moveLegacyTo(on[0].id);
+  renderMembers(); renderStandard(); await renderPromises();
+}
+function renderMembers() {
+  $('#memberChips').innerHTML = members.map(m => `<button type="button" role="radio" class="pr-member${m.id === MEMBER ? ' on' : ''}" aria-checked="${m.id === MEMBER}" data-member="${escapeHtml(m.id)}">${escapeHtml(m.name)}</button>`).join('');
+}
+/** The standard list: a tick means the promise is saved and switched on for this member on this phone. */
+function stdRow(std) { return promises.find(p => p.standardId === std.id || p.commitment === std.text || p.commitment === std.textAr); }
+function renderStandard() {
+  const rows = PROMISE_LIB.STANDARD_PROMISES.map(std => {
+    const row = stdRow(std), on = Boolean(row && isOn(row));
+    return `<label class="pr-opt${on ? ' on' : ''}"><input type="checkbox" data-std="${escapeHtml(std.id)}" ${on ? 'checked' : ''}><span dir="auto">${escapeHtml(quote(PROMISE_LIB.textIn(std, LANG)))}</span>${row && !on ? `<em>${escapeHtml(t('state.paused'))}</em>` : ''}</label>`;
+  }).join('');
+  $('#stdList').innerHTML = rows;
+  const n = PROMISE_LIB.STANDARD_PROMISES.filter(std => { const r = stdRow(std); return r && isOn(r); }).length;
+  $('#stdCount').textContent = t('pr.stdCount', { n, total: PROMISE_LIB.STANDARD_PROMISES.length });
 }
 async function renderPromises() {
   const list = $('#promiseList');
-  const voices = await Promise.all(promises.map(p => yummaVoice.has(p.id)));
-  list.innerHTML = promises.length
-    ? promises.map((p, i) => `<div class="pr-item" data-pid="${escapeHtml(p.id)}">
-        <div class="pr-top"><b>${escapeHtml(t('pr.counter', { i: i + 1, n: PROMISE_LIB.MAX_PROMISES }))}</b><span class="sc-state ${voices[i] ? 'ok' : 'todo'}">${escapeHtml(t(voices[i] ? 'state.inVoice' : 'pr.notRecorded'))}</span></div>
+  const ordered = promises; // switching a promise off keeps it in place, so nothing jumps under the person's finger
+  const voices = await Promise.all(ordered.map(p => yummaVoice.has(p.id)));
+  list.innerHTML = ordered.length
+    ? ordered.map((p, i) => { const on = isOn(p); return `<div class="pr-item${on ? '' : ' off'}" data-pid="${escapeHtml(p.id)}">
+        <div class="pr-top"><b>${escapeHtml(t('pr.counter', { i: i + 1 }))}</b>
+          <span class="pr-where">${escapeHtml(t(p.device === 'all' ? 'pr.onAll' : 'pr.onThis'))}</span>
+          <button type="button" class="pr-switch${on ? ' on' : ''}" role="switch" aria-checked="${on}" data-toggle><i></i>${escapeHtml(t(on ? 'pr.isOn' : 'pr.isOff'))}</button></div>
         <blockquote class="promise-quote" dir="auto">${escapeHtml(quote(p.commitment))}</blockquote>
-        <small dir="auto">${escapeHtml(t('pr.reminds', { words: wordsIn(p.triggers) }))}</small>
+        <small dir="auto">${escapeHtml(t('pr.reminds', { words: wordsIn(p.triggers) }))} · ${escapeHtml(t(voices[i] ? 'state.inVoice' : 'pr.notRecorded'))}</small>
         <div class="rec-row">
-          <button class="rec" type="button" data-rec><i></i>${escapeHtml(t('pr.record'))}</button>
+          <button class="rec" type="button" data-rec ${on ? '' : 'disabled'}><i></i>${escapeHtml(t('pr.record'))}</button>
           <button class="ghost" type="button" data-stop disabled>${escapeHtml(t('pr.stop'))}</button>
           <button class="ghost" type="button" data-play ${voices[i] ? '' : 'disabled'}>${escapeHtml(t('pr.play'))}</button>
           <button class="ghost danger" type="button" data-delvoice ${voices[i] ? '' : 'disabled'}>${escapeHtml(t('pr.deleteRec'))}</button>
           <button class="ghost danger" type="button" data-remove>${escapeHtml(t('pr.remove'))}</button>
-        </div></div>`).join('')
-    : `<p class="note">${escapeHtml(t('pr.empty'))}</p>`;
-  const any = voices.some(Boolean);
-  $('#homePromise').textContent = promiseLine ? `${quote(promiseLine)}${promises.length > 1 ? `  ${t('home.more', { n: promises.length - 1 })}` : ''}` : t('state.notSet');
-  $('#homePromiseState').textContent = t(any ? 'state.inVoice' : (promises.length ? 'state.saved' : 'state.setUp'));
-  $('#homePromiseState').className = 'sc-state ' + (promises.length ? 'ok' : 'todo');
-  const full = promises.length >= PROMISE_LIB.MAX_PROMISES;
-  $('#promiseChoice').disabled = full; $('#savePromise').disabled = full;
-  if (full) $('#promiseStatus').textContent = t('pr.full', { n: PROMISE_LIB.MAX_PROMISES });
+        </div></div>`; }).join('')
+    : `<p class="note">${escapeHtml(t('pr.empty', { name: memberName() }))}</p>`;
+  const on = promises.filter(isOn), any = voices.some(Boolean);
+  $('#homePromise').textContent = promiseLine ? `${quote(promiseLine)}${on.length > 1 ? `  ${t('home.more', { n: on.length - 1 })}` : ''}` : t('state.notSet');
+  $('#homePromiseState').textContent = t(any ? 'state.inVoice' : (on.length ? 'state.saved' : (promises.length ? 'state.paused' : 'state.setUp')));
+  $('#homePromiseState').className = 'sc-state ' + (on.length ? 'ok' : 'todo');
 }
-function fillPromiseChoices() {
-  const saved = new Set(promises.map(p => p.commitment));
-  const opts = PROMISE_LIB.STANDARD_PROMISES.filter(s => !saved.has(s.text) && !saved.has(s.textAr))
-    .map(s => `<option value="${escapeHtml(s.id)}">${escapeHtml(PROMISE_LIB.textIn(s, LANG))}</option>`).join('');
-  $('#promiseChoice').innerHTML = `<option value="">${escapeHtml(t('pr.chooseOption'))}</option>${opts}<option value="other">${escapeHtml(t('pr.other'))}</option>`;
-  showPromiseChoice();
+const promiseStatus = msg => { $('#promiseStatus').textContent = msg; };
+const needCalm = () => { if ($('#promiseConsent').checked) return false; promiseStatus(t('pr.needConsent')); $('#promiseConsent').focus(); return true; };
+const scope = () => ($('#promiseScope').value === 'this' ? 'this' : 'all');
+/** Switch a standard promise on (saving it the first time) or off. Switching off keeps it, ready to switch back on. */
+async function setStandard(std, on) {
+  const row = stdRow(std);
+  if (on) {
+    if (row && !isOn(row)) return sendJSON('PATCH', `/api/calm-contract/${PROFILE}/${encodeURIComponent(row.id)}`, { active: true, consent: CONSENT });
+    if (!row) return postJSON(`/api/calm-contract/${PROFILE}`, { contract: { commitment: PROMISE_LIB.textIn(std, LANG), triggers: std.triggers, standardId: std.id, device: scope(), selfAttestedCalm: true }, consent: CONSENT });
+  } else if (row && isOn(row)) {
+    return sendJSON('PATCH', `/api/calm-contract/${PROFILE}/${encodeURIComponent(row.id)}`, { active: false, consent: { granted: true, purpose: 'Switch my promise off for now' } });
+  }
 }
-function showPromiseChoice() {
-  const v = $('#promiseChoice').value, std = PROMISE_LIB.STANDARD_PROMISES.find(s => s.id === v);
-  $('#promiseCustom').hidden = v !== 'other';
-  $('#promiseWords').innerHTML = std ? `<span class="pr-chosen" dir="auto">${escapeHtml(quote(PROMISE_LIB.textIn(std, LANG)))}</span>${escapeHtml(t('pr.willRemind', { words: wordsIn(std.triggers) }))}` : '';
-}
-$('#promiseChoice').addEventListener('change', () => { showPromiseChoice(); $('#promiseStatus').textContent = ''; if ($('#promiseChoice').value === 'other') $('#promiseOwnText').focus(); });
+$('#stdList').addEventListener('change', async ev => {
+  const box = ev.target.closest('input[data-std]'); if (!box) return;
+  const std = PROMISE_LIB.STANDARD_PROMISES.find(s => s.id === box.dataset.std);
+  if (box.checked && needCalm()) { box.checked = false; return; }
+  try { await setStandard(std, box.checked); promiseStatus(t(box.checked ? 'pr.switchedOn' : 'pr.switchedOff')); }
+  catch (e) { promiseStatus(e.message); }
+  await loadPromises();
+});
+$('#selectAll').addEventListener('click', async () => {
+  if (needCalm()) return;
+  const all = PROMISE_LIB.STANDARD_PROMISES;
+  $$('#stdList input[data-std]').forEach(b => { b.checked = true; b.closest('.pr-opt').classList.add('on'); });
+  try { for (const std of all) await setStandard(std, true); promiseStatus(t('pr.allOn', { n: all.length })); }
+  catch (e) { promiseStatus(e.message); }
+  await loadPromises();
+});
+$('#memberChips').addEventListener('click', async ev => {
+  const b = ev.target.closest('[data-member]'); if (!b || b.dataset.member === MEMBER) return;
+  MEMBER = b.dataset.member; try { localStorage.setItem('yumma-member', MEMBER); } catch {}
+  $('#promiseConsent').checked = false; promiseStatus(t('pr.nowFor', { name: b.textContent }));
+  await loadPromises();
+});
+$('#saveMember').addEventListener('click', async () => {
+  const name = $('#memberName').value.trim(); if (!name) { $('#memberName').focus(); return; }
+  try {
+    const d = await postJSON(`/api/calm-contract/${PROFILE}/members`, { name });
+    MEMBER = d.member.id; try { localStorage.setItem('yumma-member', MEMBER); } catch {}
+    $('#memberName').value = ''; $('.pr-addmember').open = false; $('#promiseConsent').checked = false;
+    promiseStatus(t('pr.nowFor', { name: d.member.name }));
+  } catch (e) { promiseStatus(e.message); }
+  await loadPromises();
+});
 $('#promiseOwnText').addEventListener('input', () => { if (!triggersEdited) $('#promiseTriggers').value = PROMISE_LIB.suggestTriggers($('#promiseOwnText').value).join(', '); });
 $('#promiseTriggers').addEventListener('input', () => { triggersEdited = $('#promiseTriggers').value.trim() !== ''; });
 $('#savePromise').addEventListener('click', async () => {
-  const st = $('#promiseStatus'), v = $('#promiseChoice').value;
-  const std = PROMISE_LIB.STANDARD_PROMISES.find(s => s.id === v);
-  let commitment = '', triggers = [];
-  if (std) { commitment = PROMISE_LIB.textIn(std, LANG); triggers = std.triggers; }
-  else if (v === 'other') {
-    commitment = $('#promiseOwnText').value.trim();
-    triggers = PROMISE_LIB.parseTriggers($('#promiseTriggers').value);
-    if (!triggers.length) triggers = PROMISE_LIB.suggestTriggers(commitment);
-    if (commitment.length < 8) { st.textContent = t('pr.needWords'); return; }
-    if (!triggers.length) { st.textContent = t('pr.needTrigger'); return; }
-  } else { st.textContent = t('pr.needChoice'); return; }
-  if (!$('#promiseConsent').checked) { st.textContent = t('pr.needConsent'); return; }
+  const commitment = $('#promiseOwnText').value.trim();
+  let triggers = PROMISE_LIB.parseTriggers($('#promiseTriggers').value);
+  if (!triggers.length) triggers = PROMISE_LIB.suggestTriggers(commitment);
+  if (commitment.length < 8) { promiseStatus(t('pr.needWords')); return; }
+  if (!triggers.length) { promiseStatus(t('pr.needTrigger')); return; }
+  if (needCalm()) return;
   try {
-    await postJSON(`/api/calm-contract/${PROFILE}`, { contract: { commitment, triggers, selfAttestedCalm: true }, consent: { granted: true, purpose: 'Remind me of my own promise when a message pressures me' } });
-    st.textContent = t('pr.saved');
-    $('#promiseOwnText').value = ''; $('#promiseTriggers').value = ''; triggersEdited = false; $('#promiseConsent').checked = false;
+    await postJSON(`/api/calm-contract/${PROFILE}`, { contract: { commitment, triggers, device: scope(), selfAttestedCalm: true }, consent: CONSENT });
+    promiseStatus(t('pr.saved'));
+    $('#promiseOwnText').value = ''; $('#promiseTriggers').value = ''; triggersEdited = false;
     await loadPromises();
-  } catch (e) { st.textContent = e.message; }
+  } catch (e) { promiseStatus(e.message); }
 });
 (function initPromiseRecorder() {
   const status = $('#voiceRecordStatus');
@@ -303,6 +360,15 @@ $('#savePromise').addEventListener('click', async () => {
   $('#promiseList').addEventListener('click', async ev => {
     const item = ev.target?.closest('[data-pid]'); if (!item) return;
     const id = item.dataset.pid, btn = ev.target.closest('button'); if (!btn) return;
+    if (btn.hasAttribute('data-toggle')) {
+      const turnOn = btn.getAttribute('aria-checked') !== 'true';
+      if (turnOn && needCalm()) return;
+      try {
+        await sendJSON('PATCH', `/api/calm-contract/${PROFILE}/${encodeURIComponent(id)}`, { active: turnOn, consent: turnOn ? CONSENT : { granted: true, purpose: 'Switch my promise off for now' } });
+        promiseStatus(t(turnOn ? 'pr.switchedOn' : 'pr.switchedOff'));
+      } catch (e) { promiseStatus(e.message); }
+      await loadPromises(); return;
+    }
     if (btn.hasAttribute('data-rec')) {
       if (!$('#voiceConsent').checked) { status.textContent = t('rec.needConsent'); return; }
       if (!navigator.mediaDevices || !window.MediaRecorder) { status.textContent = t('rec.unsupported'); return; }
@@ -330,8 +396,7 @@ $('#savePromise').addEventListener('click', async () => {
       await yummaVoice.remove(id); status.textContent = t('rec.deleted'); await renderPromises();
     } else if (btn.hasAttribute('data-remove')) {
       try {
-        const r = await fetch(`/api/calm-contract/${PROFILE}/${encodeURIComponent(id)}`, { method: 'DELETE', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ consent: { granted: true, purpose: 'Remove my promise' } }) });
-        if (!r.ok) throw new Error((await r.json()).error);
+        await sendJSON('DELETE', `/api/calm-contract/${PROFILE}/${encodeURIComponent(id)}`, { consent: { granted: true, purpose: 'Remove my promise' } });
         await yummaVoice.remove(id); $('#promiseStatus').textContent = t('pr.removed'); await loadPromises();
       } catch (e) { $('#promiseStatus').textContent = e.message; }
     }
@@ -729,7 +794,7 @@ $('#langBtn').addEventListener('click', async () => {
   if (chat.children.length === 1 && welcomeRow.isConnected) welcomeRow.querySelector('.msg').textContent = t('chat.welcome', { greet: t(greetKey) });
   if (suggestKeys.length) setSuggestions(suggestKeys);
   window.dispatchEvent(new Event('yumma-lang'));
-  await renderPromises(); fillPromiseChoices(); loadFamily();
+  renderMembers(); renderStandard(); await renderPromises(); loadFamily();
 });
 
 // ---------------------------------------------------------------- start-up
@@ -761,9 +826,11 @@ const Tour = (() => {
 
   async function say(text) { for (const line of Speech.sentences(text)) { if (!active) return; await Speech.speakLine(line); } }
   async function ensurePromise() {
+    // The story is Salma's, so the walk-through always uses her promises.
+    if (MEMBER !== 'salma') { MEMBER = 'salma'; try { localStorage.setItem('yumma-member', MEMBER); } catch {} }
     await loadPromises();
-    if (promises.some(p => p.commitment === promiseText())) return;
-    await postJSON(`/api/calm-contract/${PROFILE}`, { contract: { commitment: promiseText(), triggers: STD.triggers, selfAttestedCalm: true }, consent: { granted: true, purpose: 'Remind me of my own promise when a message pressures me' } });
+    if (promises.some(p => p.commitment === promiseText() && isOn(p))) return;
+    await postJSON(`/api/calm-contract/${PROFILE}`, { contract: { commitment: promiseText(), triggers: STD.triggers, standardId: STD.id, device: 'all', selfAttestedCalm: true }, consent: { granted: true, purpose: 'Remind me of my own promise when a message pressures me' } });
     await loadPromises();
   }
   async function ensureFamily() {
@@ -781,7 +848,7 @@ const Tour = (() => {
 
   const STEPS = [
     { title: 'While calm, Salma makes a promise',
-      body: () => `<p>On a quiet day, Salma chooses the promise she wants Yumma to keep for her:</p><p class="tq" dir="auto">${escapeHtml(quote(promiseText()))}</p><p>In the app she records it in her own voice. In this walk-through, Yumma reads it aloud.</p>`,
+      body: () => `<p>On a quiet day, Salma chooses the promise she wants Yumma to keep for her:</p><p class="tq" dir="auto">${escapeHtml(quote(promiseText()))}</p><p>In the app she records it in her own voice. In this walk-through, Yumma reads it aloud.</p><p>On the same screen she can tick all ten suggested promises with Select all, add as many of her own as she likes, and switch any off or back on later. Each family member, like her son Omar, keeps his own promises, on all his devices or on one phone.</p>`,
       look: 'The phone opens Salma’s promises.', action: 'Save Salma’s promise',
       run: async () => { await ensurePromise(); goTab('promises'); $('#tourAction').textContent = 'Yumma is reading it aloud…'; await say(promiseText()); } },
     { title: 'She sets a family question',

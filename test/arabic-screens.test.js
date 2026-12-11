@@ -46,7 +46,8 @@ test('every label key used by the phone screens exists', () => {
 
 test('the language table fills in names and numbers', () => {
   const t = I18N.make('ar');
-  assert.equal(t('pr.counter', { i: 2, n: 3 }), 'الوعد 2 من 3');
+  assert.equal(t('pr.counter', { i: 2 }), 'الوعد 2');
+  assert.equal(t('pr.stdCount', { n: 4, total: 10 }), '4 من 10 مفعّلة');
   assert.equal(I18N.make('en')('ov.risk', { level: 'HIGH', score: 92 }), 'HIGH RISK · 92/100');
   assert.equal(I18N.make('fr')('tab.home'), 'Home', 'unknown languages fall back to English');
   assert.equal(I18N.LEVEL.ar.HIGH, 'مرتفع');
