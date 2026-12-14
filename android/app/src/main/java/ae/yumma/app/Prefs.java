@@ -40,6 +40,31 @@ final class Prefs {
     static void saveCookie(Context c, String cookie) { p(c).edit().putString("cookie", cookie == null ? "" : cookie).apply(); }
     static void setWatching(Context c, boolean on) { p(c).edit().putBoolean("watching", on).apply(); }
 
+    /** Which channel each watched app belongs to, matching the channels chosen at Activate. */
+    static final String[][] CHANNEL_OF = {
+        {"com.whatsapp", "whatsapp"},
+        {"com.whatsapp.w4b", "whatsapp"},
+        {"com.google.android.apps.messaging", "sms"},
+        {"com.samsung.android.messaging", "sms"},
+        {"com.android.mms", "sms"},
+        {"com.google.android.gm", "email"},
+        {"org.telegram.messenger", "telegram"},
+        {"com.facebook.orca", "messenger"},
+        {"com.instagram.android", "instagram"}
+    };
+    static String channels(Context c) { return p(c).getString("channels", ""); }
+    static void setChannels(Context c, String csv) { p(c).edit().putString("channels", csv == null ? "" : csv).apply(); }
+
+    /** True when the person kept this app's channel switched on (all channels are on until they choose). */
+    static boolean channelOn(Context c, String pkg) {
+        String csv = channels(c);
+        if (csv.isEmpty()) return true;
+        for (String[] a : CHANNEL_OF) {
+            if (a[0].equals(pkg)) return ("," + csv + ",").contains("," + a[1] + ",");
+        }
+        return true;
+    }
+
     static String label(String pkg) {
         for (String[] a : APPS) if (a[0].equals(pkg)) return a[1];
         return null;

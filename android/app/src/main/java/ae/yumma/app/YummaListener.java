@@ -40,6 +40,7 @@ public class YummaListener extends NotificationListenerService {
             String pkg = sbn.getPackageName();
             String app = Prefs.label(pkg);
             if (app == null) return;
+            if (!Prefs.channelOn(this, pkg)) return;
             Notification n = sbn.getNotification();
             if (n == null || n.extras == null) return;
             if ((n.flags & Notification.FLAG_GROUP_SUMMARY) != 0) return;

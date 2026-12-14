@@ -718,3 +718,7 @@ body.touring .stage{grid-template-columns:minmax(320px,430px) 400px}
 .deck-slide > .card{height:auto}
 .deck-nav{margin:0 0 8px;justify-content:space-between}
 .deck-count{flex:1;text-align:left;min-width:0}
+.family-result{flex-wrap:wrap}.family-result .call-btn{flex-basis:auto;margin:4px 0 0 30px}
+
+html.story-first #story[hidden]{display:block}
+html.story-first body{overflow:hidden}

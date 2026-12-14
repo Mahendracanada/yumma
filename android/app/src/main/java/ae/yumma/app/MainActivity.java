@@ -304,6 +304,11 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void setChannels(String csv) {
+            Prefs.setChannels(MainActivity.this, csv);
+        }
+
+        @JavascriptInterface
         public void openListenerSettings() {
             runOnUiThread(() -> startActivity(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)));
         }

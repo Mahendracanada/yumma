@@ -762,8 +762,11 @@ async function checkFamily(id, answer, out) {
     out.className = `family-result ${d.result}`; emit('yumma:family-result', { result: d.result });
     const g = LANG === 'ar' && I18N.STR.ar[`fam.${d.result}`] ? t(`fam.${d.result}`) : String(d.guidance || ''); const cut = g.indexOf('. ') + 1;
     out.innerHTML = `<span class="fr-badge">${d.result === 'MATCH' ? '✓' : d.result === 'LOCKED' ? '⏸' : '✗'}</span><span>${cut > 0 ? `<b>${escapeHtml(g.slice(0, cut))}</b>${escapeHtml(g.slice(cut))}` : escapeHtml(g)}</span>`;
+    // When the answer is wrong and an emergency contact is set, Yumma offers the call right there.
+    const ec = d.result !== 'MATCH' ? Contact.get() : null;
+    if (ec) out.insertAdjacentHTML('beforeend', `<a class="pill-btn gold call-btn" href="tel:${escapeHtml(ec.phone.replace(/[^+\d]/g, ''))}">${ico('phone')}${escapeHtml(t('ec.call', { name: ec.name }))}</a>`);
     scrollChat();
-    await speakInChat(g, null);
+    await speakInChat(ec ? `${g} ${t('ec.offer', { name: ec.name.replace(/\s*\(.*\)\s*$/, '') })}` : g, null);
   } catch (e) { out.className = 'family-result'; out.textContent = t('fam.error', { err: e.message }); }
 }
 
@@ -1079,6 +1082,16 @@ const Onboard = (() => {
     const holo = $('#obHelloHolo'); holo.classList.add('speaking');
     for (const line of Speech.sentences(hello)) { if (el.hidden) break; await Speech.speakLine(line, () => pulse(holo)); }
     holo.classList.remove('speaking');
+    // In the Android app, Activate switches on the always-on check: Yumma then watches new message
+    // notifications from the chosen apps, once the person allows notification access in Android settings.
+    if (window.YummaNative) {
+      try {
+        if (typeof window.YummaNative.setChannels === 'function') window.YummaNative.setChannels(st.channels.join(','));
+        window.YummaNative.setWatching(true);
+        if (!window.YummaNative.listenerEnabled()) window.YummaNative.openListenerSettings();
+      } catch {}
+      try { paintDevice(); } catch {}
+    }
   }
   el.addEventListener('click', e => {
     const go = e.target.closest('[data-ob-go]')?.dataset.obGo;
@@ -1144,9 +1157,17 @@ const Tour = (() => {
     await postJSON(`/api/calm-contract/${PROFILE}`, { contract: { commitment: promiseText(), triggers: STD.triggers, standardId: STD.id, device: 'all', selfAttestedCalm: true }, consent: { granted: true, purpose: 'Remind me of my own promise when a message pressures me' } });
     await loadPromises();
   }
+  const TOUR_SAY = {
+    family: 'Thank you, Salma. Whenever someone who sounds like family asks for money, I will ask them this question. And I will offer to call Omar for you.',
+    finish: 'Well done, Salma. Your money stayed with you, and every decision was yours.'
+  };
+  function ensureContact() {
+    try { if (!Contact.get()) localStorage.setItem(`yumma-contact:${MEMBER}`, JSON.stringify({ name: 'Omar (my son)', phone: '+971 50 000 0000' })); } catch {}
+    try { Contact.paint(); } catch {}
+  }
   async function ensureFamily() {
     const d = await (await fetch(`/api/family-check/${PROFILE}`)).json();
-    if (!(d.questions || []).some(q => q.question === FQ.question)) await postJSON(`/api/family-check/${PROFILE}`, { question: FQ, consent: { granted: true, purpose: 'Family verification against impersonation and cloned voices' } });
+    const qs = d.questions || []; if (!qs.length || qs[qs.length - 1].question !== FQ.question) await postJSON(`/api/family-check/${PROFILE}`, { question: FQ, consent: { granted: true, purpose: 'Family verification against impersonation and cloned voices' } });
     await loadFamily();
   }
   function answerAsScammer() {
@@ -1164,20 +1185,20 @@ const Tour = (() => {
       look: 'Do it on the phone, or let the walk-through do it for you.', action: 'Set up Salma’s phone',
       run: async () => { await Onboard.auto(); } },
     { title: 'While calm, Salma makes a promise',
-      body: () => `<p>On a quiet day, Salma chooses the promise she wants Yumma to keep for her:</p><p class="tq" dir="auto">${escapeHtml(quote(promiseText()))}</p><p>In the app she records it in her own voice. In this walk-through, Yumma reads it aloud.</p><p>On the same screen she can tick all ten suggested promises with Select all, add as many of her own as she likes, and switch any off or back on later. Each family member, like her son Omar, keeps his own promises, on all his devices or on one phone.</p>`,
+      body: () => `<p>On a quiet day, Salma chooses the promise she wants Yumma to keep for her:</p><p class="tq" dir="auto">${escapeHtml(quote(promiseText()))}</p><p>In the app she records it in her own voice. In this walk-through, Yumma reads it aloud.</p><p>On the same screen she can tick all ten suggested promises with Select all, add as many of her own as she likes, switch any off or back on later, and tap Save &amp; exit. Each family member, like her son Omar, keeps his own promises, on all his devices or on one phone.</p>`,
       look: 'The phone opens Salma’s promises.', action: 'Save Salma’s promise',
       run: async () => { await ensurePromise(); goTab('promises'); $('#tourAction').textContent = 'Yumma is reading it aloud…'; await say(promiseText()); } },
-    { title: 'She sets a family question',
-      body: () => `<p>A cloned voice can sound exactly like Omar. It cannot know what only the family knows, so Salma sets a question:</p><p class="tq">“${escapeHtml(FQ.question)}”</p><p>Yumma keeps only a salted hash of the answer, never the answer itself.</p>`,
-      look: 'The phone opens the family question.', action: 'Save the family question',
-      run: async () => { await ensureFamily(); goTab('family'); } },
+    { title: 'She sets a family question and who to call',
+      body: () => `<p>A cloned voice can sound exactly like Omar. It cannot know what only the family knows, so Salma sets a question:</p><p class="tq">“${escapeHtml(FQ.question)}”</p><p>Yumma keeps only a salted hash of the answer, never the answer itself.</p><p>She also chooses who Yumma should offer to call in an emergency: <b>Omar</b>, with his number. It stays only on her phone.</p>`,
+      look: 'The phone opens the Family screen.', action: 'Save the question and contact',
+      run: async () => { await ensureFamily(); ensureContact(); goTab('family'); $('#tourAction').textContent = 'Yumma is speaking…'; await say(TOUR_SAY.family); } },
     { title: 'The scam message arrives',
       body: () => `<p>Days later, while Salma is busy, this arrives from a number she does not know:</p><p class="tq" dir="auto">${escapeHtml(quote(msg().text))}</p><p>It carries the signs scammers rely on: a new number, money today, and “don’t call”.</p>`,
       look: 'Then tap “Check with Yumma” on the phone, or use the button here.', action: 'Send the message to Salma’s phone',
       run: async () => { goTab('home'); notify(msg().text, msg().from); },
       action2: 'Check with Yumma', run2: () => $('#notifCheck').click() },
     { title: 'Yumma steps in',
-      body: () => `<p>Yumma recognises the pattern and appears on Salma’s phone. She:</p><ul><li>names what she noticed: a new number, a money request and a request not to call</li><li>holds a <b>30-second calm pause</b>, so nothing can be rushed</li><li>plays back <b>Salma’s own promise</b></li><li>tells her to ask the caller the <b>family question</b></li></ul><p>Yumma does not block, move money or contact anyone. She gives Salma back her own judgement.</p>`,
+      body: () => `<p>Yumma recognises the pattern and appears on Salma’s phone. She:</p><ul><li>names what she noticed: a new number, a money request and a request not to call</li><li>holds a <b>30-second calm pause</b>, so nothing can be rushed</li><li>plays back <b>Salma’s own promise</b></li><li>tells her to ask the caller the <b>family question</b></li></ul><p>Then her findings arrive in the chat as cards Salma can swipe through: the risk, her promise, the family question, and what she can do now, with a <b>Call Omar</b> button.</p><p>Yumma does not block, move money or call anyone herself. She gives Salma back her own judgement.</p>`,
       look: 'Listen to Yumma. The walk-through moves on when the pause ends.', wait: 'yumma:cards', waitLabel: 'Yumma is pausing with Salma…' },
     { title: 'Salma decides',
       body: () => `<p>Salma asks the caller the family question. A scammer can only guess.</p><p>Type a guess into the family question card on the phone, or let the walk-through answer as the scammer would: <b>“${SCAMMER_GUESS}”</b>.</p>`,
@@ -1185,7 +1206,7 @@ const Tour = (() => {
       run: async () => { if (!answerAsScammer()) throw new Error('The family question card is not on the phone yet.'); }, wait: 'yumma:family-result', waitLabel: 'Checking the answer…' }
   ];
   const FINISH = { title: 'Salma kept her money',
-    body: () => `<p>The answer did not match, so Yumma told Salma to hang up and call Omar on the number she already knows. He was fine; his phone had never broken.</p><p><b>No money left her account, and Salma made every decision herself.</b></p><p class="tour-next-h">Now try it yourself</p><div class="tour-links"><button type="button" class="secondary" data-tour-go="own">Send your own test message</button><button type="button" class="secondary" data-tour-go="trace">See each step Yumma took</button><button type="button" class="secondary" data-tour-go="arabic">Watch it in Arabic</button><button type="button" class="secondary" data-tour-go="again">Start again</button><button type="button" class="secondary" data-tour-go="feedback">Three taps of feedback</button></div>` };
+    body: () => `<p>The answer did not match, so Yumma told Salma to hang up. She tapped <b>Call Omar</b> and reached him on the number she already knows. He was fine; his phone had never broken.</p><p><b>No money left her account, and Salma made every decision herself.</b></p><p class="tour-next-h">Now try it yourself</p><div class="tour-links"><button type="button" class="secondary" data-tour-go="own">Send your own test message</button><button type="button" class="secondary" data-tour-go="trace">See each step Yumma took</button><button type="button" class="secondary" data-tour-go="arabic">Watch it in Arabic</button><button type="button" class="secondary" data-tour-go="again">Start again</button><button type="button" class="secondary" data-tour-go="feedback">Three taps of feedback</button></div>` };
 
   const btn = $('#tourAction'), back = $('#tourBack');
   function paint() {
@@ -1202,7 +1223,7 @@ const Tour = (() => {
     else { btn.disabled = false; btn.textContent = step + 1 < STEPS.length ? `Next: ${STEPS[step + 1].title}` : 'See how it ends'; }
     back.hidden = fin || step <= 1 || step > 3; back.disabled = phase === 'wait';
   }
-  function go(i) { step = i; const s = STEPS[i]; if (i >= 1) { Speech.cancel(); Onboard.close(); } phase = !s ? 'done' : s.action ? 'act' : s.wait ? 'wait' : 'next'; paint(); card.scrollTop = 0; }
+  function go(i) { step = i; const s = STEPS[i]; if (i >= 1) { Speech.cancel(); Onboard.close(); } phase = !s ? 'done' : s.action ? 'act' : s.wait ? 'wait' : 'next'; paint(); card.scrollTop = 0; if (!s) say(TOUR_SAY.finish); }
   btn.addEventListener('click', async () => {
     const s = STEPS[step]; if (!s) return;
     if (phase === 'next') return go(step + 1);
@@ -1249,6 +1270,7 @@ const Tour = (() => {
 
   // First visit: Salma's story comes first (not inside the Android app, and not when ?explore is in the link).
   let seen = false; try { seen = sessionStorage.getItem('yumma-tour') === 'seen'; } catch {}
+  document.documentElement.classList.remove('story-first');
   if (!NATIVE && !seen && !/[?&]explore\b/.test(location.search)) {
     try { autoDemo.cancel(); } catch {}
     story.hidden = false; document.body.classList.add('story-on'); hydrateIcons(story);

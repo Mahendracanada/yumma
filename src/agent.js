@@ -430,7 +430,8 @@ function runSalmaJourney(message, options = {}) {
   const protectionPlan = buildProtectionPlan({ request, context, risk, ripple, policy });
   mark('protection_plan', { posture: protectionPlan.posture });
   // Family Verification Question: a cloned voice cannot know the family's agreed answer.
-  const familyQuestions = Array.isArray(options.familyQuestions) ? options.familyQuestions.slice(0, 3) : [];
+  // The most recently saved question comes first: if the person sets their own, Yumma asks that one.
+  const familyQuestions = Array.isArray(options.familyQuestions) ? options.familyQuestions.slice(-3).reverse() : [];
   const familyCheck = familyCheckApplies(request)
     ? { applies: true, questions: familyQuestions.map(({ id, question }) => ({ id, question })),
         suggestion: familyQuestions.length

@@ -2,6 +2,8 @@ const http = require('node:http');
 const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
+const zlib = require('node:zlib');
+const gzCache = new Map();
 const { runSalmaJourney, ALLOWED_TOOLS } = require('./agent');
 const { buildWisdomGraph } = require('./wisdom-graph');
 const { createExplanationAdapter, createModelRiskAdvisor } = require('./model-adapter');
@@ -160,10 +162,11 @@ function applyRateLimit(key, now = Date.now()) {
   if (window.count > RATE_LIMIT) return false;
   return true;
 }
-function send(res, status, payload, type='application/json') {
+function send(res, status, payload, type='application/json', extra = {}) {
   res.writeHead(status, {
     'content-type': type,
     'cache-control': 'no-store',
+    ...extra,
     'x-content-type-options': 'nosniff',
     'x-frame-options': 'DENY',
     'referrer-policy': 'no-referrer',
@@ -480,7 +483,7 @@ const server = http.createServer((req, res) => {
     });
   }
   let pathname;
-  try { pathname = req.url === '/' ? '/index.html' : decodeURIComponent(req.url.split('?')[0]); }
+  try { pathname = decodeURIComponent(req.url.split('?')[0]); if (pathname === '/') pathname = '/index.html'; }
   catch { return send(res, 400, 'Bad request path', 'text/plain'); }
   const file = path.resolve(root, '.' + pathname);
   if (!file.startsWith(root + path.sep) && file !== path.join(root, 'index.html')) return send(res, 403, 'Forbidden', 'text/plain');
@@ -489,7 +492,15 @@ const server = http.createServer((req, res) => {
     const ext = path.extname(file).toLowerCase();
     const types = {'.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.html':'text/html; charset=utf-8','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.svg':'image/svg+xml','.json':'application/json'};
     const type = types[ext] || 'application/octet-stream';
-    send(res, 200, data, type);
+    // Text files are gzip-compressed when the browser accepts it; versioned files (?v=) may be cached.
+    const extra = /[?&]v=/.test(req.url) ? { 'cache-control': 'public, max-age=31536000, immutable' } : {};
+    if (/^(text\/|application\/json|image\/svg)/.test(type) && /\bgzip\b/.test(req.headers['accept-encoding'] || '')) {
+      const key = `${file}:${data.length}`;
+      let gz = gzCache.get(key);
+      if (!gz) { gz = zlib.gzipSync(data, { level: 9 }); gzCache.set(key, gz); if (gzCache.size > 64) gzCache.delete(gzCache.keys().next().value); }
+      return send(res, 200, gz, type, { ...extra, 'content-encoding': 'gzip', vary: 'Accept-Encoding' });
+    }
+    send(res, 200, data, type, extra);
   });
 });
 const port = Number(process.env.PORT || 4173);
