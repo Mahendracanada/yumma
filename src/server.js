@@ -172,7 +172,7 @@ function send(res, status, payload, type='application/json', extra = {}) {
     'referrer-policy': 'no-referrer',
     'permissions-policy': 'camera=(), geolocation=(), payment=(), usb=()',
     'cross-origin-resource-policy': 'same-origin',
-    'content-security-policy': "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+    'content-security-policy': extra['content-security-policy'] || "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
   });
   res.end(type === 'application/json' ? JSON.stringify(payload) : payload);
 }
@@ -490,7 +490,7 @@ const server = http.createServer((req, res) => {
   fs.readFile(file, (err, data) => {
     if (err) return send(res, 404, 'Not found', 'text/plain');
     const ext = path.extname(file).toLowerCase();
-    const types = {'.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.html':'text/html; charset=utf-8','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.svg':'image/svg+xml','.json':'application/json'};
+    const types = {'.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.html':'text/html; charset=utf-8','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.svg':'image/svg+xml','.json':'application/json','.pdf':'application/pdf'};
     const type = types[ext] || 'application/octet-stream';
     // Text files are gzip-compressed when the browser accepts it; versioned files (?v=) may be cached.
     const extra = /[?&]v=/.test(req.url) ? { 'cache-control': 'public, max-age=31536000, immutable' } : {};
@@ -500,6 +500,8 @@ const server = http.createServer((req, res) => {
       if (!gz) { gz = zlib.gzipSync(data, { level: 9 }); gzCache.set(key, gz); if (gzCache.size > 64) gzCache.delete(gzCache.keys().next().value); }
       return send(res, 200, gz, type, { ...extra, 'content-encoding': 'gzip', vary: 'Accept-Encoding' });
     }
+    // The judge guide PDF opens in the browser's own PDF viewer, which a plugin-blocking policy would stop.
+    if (ext === '.pdf') Object.assign(extra, { 'content-security-policy': "default-src 'none'; frame-ancestors 'none'", 'content-disposition': 'inline; filename="Yumma_Judge_Quick_Start.pdf"' });
     send(res, 200, data, type, extra);
   });
 });
